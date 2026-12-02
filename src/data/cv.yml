@@ -7,6 +7,12 @@ cv:
 
   sections:
     Experience:
+      - company: VKSI e.V.
+        position: Board Member
+        url: https://vksi.de/
+        start_date: '2026-11-17'
+        summary: Member of the board (Vorstand) of the Verein der Karlsruher Software-Ingenieure, elected at the general assembly (Mitgliederversammlung) 2026
+
       - company: Karlsruhe Institute of Technology
         position: Researcher
         url: https://mcse.kastel.kit.edu/staff_dominik_fuchss.php
