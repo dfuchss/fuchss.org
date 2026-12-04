@@ -7,8 +7,10 @@
  * damage sat somewhere nobody looks.
  *
  *   1. The publication PDFs. Their URLs are printed in published papers and
- *      indexed by Google Scholar, DBLP and KITopen. They cannot move and their
- *      bytes cannot change.
+ *      indexed by Google Scholar, DBLP and KITopen. They cannot move and the
+ *      sources in `public/` cannot change a byte. The copies in `dist/` must
+ *      exist at the same URL but may carry a publisher self-archiving notice
+ *      on page 1 (`stamp-pdf-notices.mjs`), so only the sources are hashed.
  *   2. The Matrix client discovery files, including the `.htaccess` beside it
  *      that carries the `Access-Control-Allow-Origin: *` the Matrix spec
  *      requires on the `client` file. The rewrite dropped that `.htaccess` once
@@ -28,19 +30,20 @@ const failures = [];
 const sha = (path) => createHash('sha256').update(readFileSync(path)).digest('hex');
 
 /**
- * Compare `dist/` against committed sha256 baselines rather than against another
+ * Compare `root` (default `dist/`) against committed sha256 baselines rather than against another
  * directory in the tree, so an accidental edit to `public/` is caught too, not
  * just a build bug.
  */
-function checkBaseline(file, label) {
+function checkBaseline(file, label, root = DIST, requireInDist = false) {
   const lines = readFileSync(file, 'utf8')
     .split('\n')
     .filter((line) => line && !line.startsWith('#'));
   let checked = 0;
   for (const line of lines) {
     const [want, rel] = line.split(/\s+/);
-    const out = `${DIST}/${rel}`;
-    if (!existsSync(out)) failures.push(`${rel} absent from dist/`);
+    const out = `${root}/${rel}`;
+    if (requireInDist && !existsSync(`${DIST}/${rel}`)) failures.push(`${rel} absent from dist/`);
+    if (!existsSync(out)) failures.push(`${rel} absent from ${root}/`);
     else if (sha(out) !== want) failures.push(`${rel} does not match the ${label} baseline`);
     else checked++;
   }
@@ -48,7 +51,7 @@ function checkBaseline(file, label) {
 }
 
 checkBaseline('verification/wellknown-sha256.txt', 'Matrix client discovery');
-checkBaseline('verification/pdf-sha256.txt', 'publication PDFs');
+checkBaseline('verification/pdf-sha256.txt', 'publication PDFs', 'public', true);
 
 // Harmless here since Apache2 serves the site, but free insurance if it ever
 // ends up behind GitHub Pages, which would otherwise skip /_astro/.
