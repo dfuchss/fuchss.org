@@ -10,43 +10,70 @@ const { section } = Astro.props;
 // Entries live in src/content/pages/site/nav.md.
 const { data } = await getPage('site/nav');
 const NAV = data.links ?? [];
+const menuLabel = need(data.menuLabel, 'nav.menuLabel');
 const { data: site } = await getPage('site/site');
 const brand = need(site.brand, 'site.brand');
 ---
 
 <header class="nav">
   <div class="wrap nav-inner">
-    <a class="brand mono" href="/">
+    <a class="brand" href="/">
       {site.brandPrompt && <span class="brand-prompt">{site.brandPrompt}</span>}
       {brand}
     </a>
-    <div class="nav-right">
-      <nav aria-label="Main">
-        <ul>
-          {NAV.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                data-section={item.section}
-                aria-current={item.section === section ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </div>
+    <button
+      class="nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="nav-links"
+      aria-label={menuLabel}
+    >
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+        <path class="bars" d="M4 7h16M4 12h16M4 17h16"></path>
+        <path class="cross" d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+    <nav aria-label="Main">
+      <ul id="nav-links">
+        {NAV.map((item) => (
+          <li>
+            <a href={item.href} aria-current={item.section === section ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   </div>
 </header>
 
 <script>
-  // On a phone the links scroll sideways; start with the current one in view.
-  for (const row of document.querySelectorAll<HTMLElement>('.nav-right')) {
-    const current = row.querySelector<HTMLElement>('[aria-current="page"]');
-    if (current && row.scrollWidth > row.clientWidth) {
-      row.scrollLeft = current.offsetLeft - (row.clientWidth - current.offsetWidth) / 2;
+  // Narrow screens: the button opens the link list as a panel under the bar.
+  // Without JS the button stays hidden and the links simply wrap (see CSS).
+  const header = document.querySelector<HTMLElement>('.nav');
+  const toggle = header?.querySelector<HTMLButtonElement>('.nav-toggle');
+
+  if (header && toggle) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      header.classList.toggle('is-open', open);
+    };
+    toggle.addEventListener('click', () =>
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true'),
+    );
+    for (const link of header.querySelectorAll('nav a')) {
+      link.addEventListener('click', () => setOpen(false));
     }
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && header.classList.contains('is-open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    // A click anywhere outside the bar closes the panel too.
+    document.addEventListener('click', (event) => {
+      if (!header.contains(event.target as Node)) setOpen(false);
+    });
   }
 </script>
 
@@ -55,8 +82,8 @@ const brand = need(site.brand, 'site.brand');
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--bg) 78%, transparent);
-    backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
   }
 
@@ -66,108 +93,138 @@ const brand = need(site.brand, 'site.brand');
     justify-content: space-between;
     gap: 1rem;
     min-height: 3.5rem;
-    flex-wrap: wrap;
   }
 
   .brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
     color: var(--text);
     text-decoration: none;
     font-weight: 600;
+    letter-spacing: -0.01em;
     white-space: nowrap;
   }
   .brand-prompt {
     color: var(--text-faint);
+    font-weight: 400;
   }
   .brand:hover {
-    color: var(--sec-strong);
+    color: var(--accent-strong);
   }
 
-  .nav-right {
+  ul {
     display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    flex-wrap: wrap;
-  }
-
-  nav ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.1rem;
+    gap: 0 1.5rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
   nav a {
-    display: block;
-    padding: 0.35rem 0;
-    font-family: var(--font-mono);
-    font-size: var(--fs-mono);
+    display: flex;
+    align-items: center;
+    min-height: 3.5rem;
+    font-size: var(--fs-small);
+    font-weight: 500;
     color: var(--text-muted);
     text-decoration: none;
-    border-bottom: 1px solid transparent;
+    /* Current-page marker sits on the bar's bottom edge. */
+    box-shadow: inset 0 -2px 0 transparent;
+    transition:
+      color var(--dur) var(--ease),
+      box-shadow var(--dur) var(--ease);
   }
   nav a:hover {
     color: var(--text);
   }
-  /* Each nav item glows in its own section's hue on hover/current. */
-  nav a[data-section='publications']:hover,
-  nav a[data-section='publications'][aria-current] {
-    color: var(--green);
-    border-bottom-color: var(--green-line);
-  }
-  nav a[data-section='projects']:hover,
-  nav a[data-section='projects'][aria-current],
-  nav a[data-section='repositories']:hover,
-  nav a[data-section='repositories'][aria-current] {
-    color: var(--cyan);
-    border-bottom-color: var(--cyan-line);
-  }
-  nav a[data-section='conferences']:hover,
-  nav a[data-section='conferences'][aria-current],
-  nav a[data-section='blog']:hover,
-  nav a[data-section='blog'][aria-current] {
-    color: var(--violet);
-    border-bottom-color: var(--violet-line);
-  }
-  nav a[data-section='cv']:hover,
-  nav a[data-section='cv'][aria-current] {
-    color: var(--amber);
-    border-bottom-color: var(--amber-line);
-  }
-  nav a[data-section='home']:hover,
-  nav a[data-section='home'][aria-current] {
+  nav a[aria-current='page'] {
     color: var(--text);
-    border-bottom-color: var(--border-strong);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+  nav a:focus-visible {
+    outline-offset: -2px;
   }
 
-  /* Phones: the brand gets its own row and the links one scrollable row under
-     it, edge to edge, so the sticky bar stays two rows high however many
-     items there are. The fade on the right says there is more. */
-  @media (max-width: 36rem) {
+  .nav-toggle {
+    display: none;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    margin-right: -0.6rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .nav-toggle:hover {
+    background: var(--bg-2);
+  }
+  .nav-toggle svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+  }
+  .nav-toggle .cross,
+  .is-open .nav-toggle .bars {
+    display: none;
+  }
+  .is-open .nav-toggle .cross {
+    display: inline;
+  }
+
+  /* Narrow screens. With JS: a menu button and a full-width panel that drops
+     over the page, so opening it never pushes the content down. Without JS:
+     the links wrap under the brand. */
+  @media (max-width: 48rem) {
     .nav-inner {
-      gap: 0.25rem;
-      padding-block: 0.6rem 0;
+      flex-wrap: wrap;
+      gap: 0 1rem;
     }
-    .nav-right {
-      position: relative;
-      flex: 1 0 100%;
-      margin: 0 calc(-1 * var(--gutter));
-      padding-inline: var(--gutter);
-      overflow-x: auto;
-      scrollbar-width: none;
-      mask-image: linear-gradient(to right, #000 calc(100% - var(--gutter)), transparent);
+    ul {
+      flex-wrap: wrap;
+      gap: 0 1.1rem;
     }
-    .nav-right::-webkit-scrollbar {
+    nav a {
+      min-height: var(--tap);
+    }
+
+    :global(html.js) .nav-toggle {
+      display: grid;
+    }
+    :global(html.js) nav {
       display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border-strong);
+      box-shadow: 0 16px 32px rgb(0 0 0 / 45%);
     }
-    .nav-right ul {
-      flex-wrap: nowrap;
-      justify-content: flex-start;
-      width: max-content;
+    :global(html.js) .is-open nav {
+      display: block;
     }
-    .nav-right a {
-      white-space: nowrap;
+    :global(html.js) ul {
+      flex-direction: column;
+      gap: 0;
+      padding: 0.25rem 0 0.75rem;
+    }
+    :global(html.js) nav a {
+      padding-inline: var(--gutter);
+      font-size: var(--fs-body);
+      border-left: 2px solid transparent;
+      box-shadow: none;
+    }
+    :global(html.js) nav a:hover {
+      background: var(--bg-1);
+    }
+    :global(html.js) nav a[aria-current='page'] {
+      border-left-color: var(--accent);
+      background: var(--bg-1);
     }
   }
 </style>

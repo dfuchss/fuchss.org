@@ -94,7 +94,7 @@ const bibId = `bib-${publication.id}`;
             {...(scholarUrl ? { href: scholarUrl, rel: 'noopener' } : {})}
           >
             <ScholarMark />
-            <span class="count mono" aria-hidden="true">
+            <span class="cite-count" aria-hidden="true">
               {citationCount}
             </span>
             <span class="sr-only">
@@ -158,35 +158,43 @@ const bibId = `bib-${publication.id}`;
     /* minmax(0, 1fr) rather than 1fr: a plain `1fr` track has `min-width: auto`,
        so the wide BibTeX block would stretch the column past the viewport. */
     grid-template-columns: 5.5rem minmax(0, 1fr);
-    gap: 0 1.1rem;
+    gap: 0 1.25rem;
     padding: 1.1rem 0;
     border-top: 1px solid var(--border);
   }
   .entry:target {
-    background: var(--sec-dim);
+    background: var(--accent-dim);
     border-radius: var(--radius-m);
     padding-inline: 0.75rem;
   }
 
   .badge {
-    padding-top: 0.2rem;
+    padding-top: 0.1rem;
   }
 
+  .title,
+  .authors,
+  .venue-line {
+    /* Long words, URLs and DOIs in titles have no spaces to break at. */
+    overflow-wrap: anywhere;
+  }
   .title {
-    font-size: 1.0625rem;
+    font-size: var(--fs-lead);
     font-weight: 600;
-    margin: 0 0 0.2rem;
-    line-height: 1.35;
+    letter-spacing: -0.005em;
+    margin: 0 0 0.25rem;
+    line-height: 1.4;
   }
 
   .authors,
   .venue-line {
-    margin: 0 0 0.3rem;
+    margin: 0 0 0.2rem;
     font-size: var(--fs-small);
     color: var(--text-muted);
   }
   .authors strong {
     color: var(--text);
+    font-weight: 600;
   }
   .more {
     color: var(--text-faint);
@@ -200,85 +208,34 @@ const bibId = `bib-${publication.id}`;
   .title-link {
     color: inherit;
     text-decoration: underline;
-    text-decoration-thickness: 1.5px;
-    text-decoration-color: color-mix(in srgb, var(--sec) 70%, transparent);
-    text-decoration-skip-ink: auto;
-    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--accent-line);
+    text-underline-offset: 0.2em;
   }
   .title-link:hover {
-    color: var(--sec-strong);
-    text-decoration-color: var(--sec-strong);
-    text-decoration-thickness: 2.5px;
+    color: var(--accent-strong);
+    text-decoration-color: currentColor;
   }
 
-  /* Beside the title, not inside its link, so the underline stops at the text.
-     The group does not break, so the icons never split across lines. */
-  .title-icons {
-    white-space: nowrap;
-  }
-  .title-icon {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25em;
-    margin-inline-start: 0.4em;
-    vertical-align: -0.1em;
-    transition:
-      translate var(--dur) var(--ease),
-      filter var(--dur) var(--ease);
-  }
-  a.title-icon:hover,
-  a.title-icon:focus-visible,
-  button.title-icon:hover,
-  button.title-icon:focus-visible {
-    translate: 0 -1px;
-    filter: brightness(1.12);
-  }
   /* The BibTeX control is a button: strip the UA chrome. */
   .bib-toggle {
     padding: 0;
     border: 0;
     background: none;
-    color: inherit;
     font: inherit;
     cursor: pointer;
   }
-  .title-icon[hidden] {
-    display: none;
-  }
   .bib-toggle[aria-expanded='true'] {
-    filter: brightness(1.25);
-  }
-  .link-icon {
-    color: var(--text-muted);
-  }
-  /* Scholar blue, lifted for the dark theme; the mark itself is currentColor. */
-  .cites {
-    color: #5b9bff;
-    text-decoration: none;
-  }
-  .count {
-    font-size: 0.78rem;
-    line-height: 1;
-    color: #a9c7ff;
+    color: var(--accent);
   }
 
-  /* Copy sits in the corner of the block it copies, rather than floating above
-     it. The block gets room on the right so long lines never run underneath. */
   .bib-body {
-    position: relative;
-    margin-top: 0.5rem;
+    margin-top: 0.75rem;
   }
-  .bib-body pre {
-    margin: 0;
-    max-width: 100%;
-    font-size: 0.75rem;
-  }
-  /* Overlays the code rather than reserving a gutter: reserving one via
-     padding pushed the block past its flex basis and off the screen. The solid
-     background and shadow keep it readable over whatever it covers. */
-  @media (max-width: 34rem) {
+
+  @media (max-width: 30rem) {
     .entry {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.5rem;
     }
   }

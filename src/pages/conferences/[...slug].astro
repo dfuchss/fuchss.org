@@ -64,7 +64,7 @@ const description =
     <ScholarMeta publication={publication} />
   </Fragment>
 
-  <article class="wrap section">
+  <article class="wrap narrow section">
     <header>
       {/* The venue abbreviation is the shortest true name this page has — the
           collection carries no separate short label, and inventing one would
@@ -77,7 +77,7 @@ const description =
           Both sides of the separator need an explicit space: Astro strips the
           newline between an element and the next, and it renders "publications/
           ICSE" without them. */}
-      <p class="kicker" data-sigil="none">
+      <p class="kicker">
         <a href="/publications/">publications</a>
         {' / '}
         {publication.data.abbr.id}
@@ -115,7 +115,7 @@ const description =
                 {...(scholarUrl ? { href: scholarUrl, rel: 'noopener' } : {})}
               >
                 <ScholarMark />
-                <span class="count mono" aria-hidden="true">
+                <span class="cite-count" aria-hidden="true">
                   {citationCount}
                 </span>
                 <span class="sr-only">
@@ -182,7 +182,7 @@ const description =
             {/* The figure's only visible label. `alt` is not repeated below it:
                 it says the same thing, and a caption that restates the frame bar is
                 noise for sighted readers and duplication for a screen reader. */}
-            <span class="frame-label mono">{copy.figureLabel}</span>
+            <span class="frame-label">{copy.figureLabel}</span>
           </div>
           <img
             src={paper.figure.src}
@@ -206,7 +206,7 @@ const description =
         <div class="link-grid">
           {paperLinks.length > 0 && (
             <div>
-              <h3 class="mono">paper</h3>
+              <h3>paper</h3>
               <ul>
                 {paperLinks.map(([key, url]) => (
                   <li>
@@ -220,7 +220,7 @@ const description =
           )}
           {replicationLinks.length > 0 && (
             <div>
-              <h3 class="mono">replication package</h3>
+              <h3>replication package</h3>
               <ul>
                 {replicationLinks.map(([key, url]) => (
                   <li>
@@ -250,37 +250,28 @@ const description =
 </Base>
 
 <style>
-  /* `.prose` is already `--measure`; these are the blocks that were not, and
-     each one ending somewhere different is what made the column look ragged. */
-  header,
-  .approach,
-  .links,
-  .cite {
-    max-width: var(--measure);
-  }
-
-  .kicker a {
-    color: inherit;
-  }
-  .kicker a:hover {
-    color: var(--sec-strong);
-  }
-
   header {
-    margin-bottom: 1.75rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
   }
 
   /* Its own clamp rather than the global --fs-h1: a paper title is a sentence,
      not a page name, and at display size it becomes a wall four lines deep. */
   h1 {
-    font-size: clamp(1.6rem, 1.1rem + 2.2vw, 2.5rem);
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
     margin-bottom: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+  /* Beside the title, scaled down from the heading. */
+  h1 .title-icons {
+    font-size: 0.75em;
   }
 
   /* 1.8 because the ORCID badges sit above the baseline: at the default
      line-height they touch the names on the line above. */
   .byline {
-    margin: 0 0 0.65rem;
+    margin: 0 0 0.75rem;
     color: var(--text-muted);
     line-height: 1.8;
   }
@@ -292,16 +283,18 @@ const description =
     display: inline-block;
     margin-left: 0.35ch;
     padding: 0 0.3em;
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    vertical-align: 0.15em;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    line-height: 1.4;
+    vertical-align: 0.1em;
     text-decoration: none;
-    color: var(--sec);
-    border: 1px solid var(--sec-line);
-    border-radius: 3px;
+    color: var(--text-faint);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-s);
   }
   .orcid:hover {
-    background: var(--sec-dim);
+    color: var(--accent-strong);
+    border-color: var(--accent-line);
   }
 
   .venue-line {
@@ -309,43 +302,12 @@ const description =
     flex-wrap: wrap;
     align-items: center;
     gap: 0.6rem;
-    margin: 0 0 0.5rem;
+    margin: 0;
     color: var(--text-muted);
     font-size: var(--fs-small);
   }
 
-  /* Beside the title, scaled to the heading; the group does not break. */
-  .title-icons {
-    font-size: 0.8em;
-    white-space: nowrap;
-  }
-  .title-icon {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25em;
-    margin-inline-start: 0.4em;
-    vertical-align: -0.1em;
-    transition:
-      translate var(--dur) var(--ease),
-      filter var(--dur) var(--ease);
-  }
-  a.title-icon:hover,
-  a.title-icon:focus-visible {
-    translate: 0 -1px;
-    filter: brightness(1.12);
-  }
-  /* Scholar blue, lifted for the dark theme; the mark itself is currentColor. */
-  .cites {
-    color: #5b9bff;
-    text-decoration: none;
-  }
-  .count {
-    font-size: 0.5em;
-    line-height: 1;
-    color: #a9c7ff;
-  }
-
-  /* Browser-chrome frame: gives the light-background diagrams a surface to sit on. */
+  /* A plain bordered plate for the approach diagram. */
   .approach {
     margin: 2rem 0;
   }
@@ -354,26 +316,25 @@ const description =
     border-radius: var(--radius-m);
     overflow: hidden;
     background: var(--bg-2);
-    box-shadow: 0 20px 45px -30px var(--sec-glow);
   }
   .frame-bar {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.5rem 0.7rem;
+    padding: 0.45rem 0.75rem;
     background: var(--bg-3);
     border-bottom: 1px solid var(--border);
   }
   .dot {
-    width: 0.6rem;
-    height: 0.6rem;
+    width: 0.55rem;
+    height: 0.55rem;
     border-radius: 50%;
     background: var(--border-strong);
   }
   .frame-label {
     margin-left: 0.5rem;
     color: var(--text-faint);
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
   }
   .approach img {
     display: block;
@@ -381,9 +342,10 @@ const description =
     margin: 0;
   }
   .approach.plate img {
-    background: #fff;
+    background: var(--plate);
     padding: 1rem;
   }
+
   .links,
   .cite {
     margin-top: 3rem;
@@ -395,9 +357,11 @@ const description =
   }
   .link-grid h3 {
     margin: 0 0 0.5rem;
-    font-size: var(--fs-mono);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--text-faint);
-    text-transform: lowercase;
   }
   .link-grid ul {
     list-style: none;
@@ -408,16 +372,5 @@ const description =
   }
   .link-grid a {
     font-size: var(--fs-small);
-  }
-
-  /* Mirrors the BibTeX block in PubEntry: the copy button is absolutely
-     positioned, so the block it copies has to be its containing block. */
-  .bib-body {
-    position: relative;
-  }
-  .bib-body pre {
-    margin: 0;
-    max-width: 100%;
-    font-size: 0.75rem;
   }
 </style>

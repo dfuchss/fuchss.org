@@ -26,30 +26,33 @@ const title = longName ? `${longName} (${abbr})` : abbr;
 <style>
   /*
    * venues.yml holds real conference brand colours (ICSE #A22223, ICSA #4664AA).
-   * Several are far too dark to read as text on a near-black page, so the raw
-   * hue is used only for the border and a low-alpha tint; the text colour is
-   * mixed toward white until it is legible. Light mode mixes toward black.
+   * Several are far too dark to read on a near-black page, so the badge itself
+   * is neutral and the brand hue is only a thin stripe on its leading edge.
    */
   .venue {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-width: 4.5rem;
-    padding: 0.3em 0.6em;
-    font-family: var(--font-mono);
-    font-size: var(--fs-mono);
+    padding: 0.25rem 0.5rem;
+    font-size: var(--fs-xs);
     font-weight: 600;
-    line-height: 1.2;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
     text-align: center;
     text-decoration: none;
-    border: 1px solid color-mix(in srgb, var(--brand) 55%, transparent);
+    color: var(--text-muted);
+    background: var(--bg-1);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-s);
-    background: color-mix(in srgb, var(--brand) 16%, transparent);
-    color: color-mix(in srgb, var(--brand) 45%, white);
-    transition: background var(--dur) var(--ease);
+    box-shadow: inset 3px 0 0 var(--brand);
+    transition:
+      color var(--dur) var(--ease),
+      background var(--dur) var(--ease);
   }
 
   a.venue:hover {
-    background: color-mix(in srgb, var(--brand) 30%, transparent);
+    color: var(--text);
+    background: var(--bg-2);
   }
 </style>

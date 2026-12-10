@@ -19,7 +19,7 @@ const key = readFileSync(`public${asc}`, 'utf8').trim();
     <p class="lede">{need(data.lede, 'pgp-key.lede')}</p>
 
     <div class="fp card">
-      <p class="fp-label mono">fingerprint</p>
+      <p class="fp-label">fingerprint</p>
       <p class="fp-value mono">{grouped}</p>
       <p class="fp-actions">
         <a class="chip" href={asc} download>
@@ -51,23 +51,21 @@ const key = readFileSync(`public${asc}`, 'utf8').trim();
 </script>
 
 <style>
-  .lede {
-    max-width: 60ch;
-    color: var(--text-muted);
-  }
-
   .fp {
     margin: 1.75rem 0;
     max-width: 34rem;
   }
   .fp-label {
     margin: 0 0 0.25rem;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--text-faint);
   }
   .fp-value {
     margin: 0 0 0.9rem;
-    font-size: 0.8125rem;
-    color: var(--sec);
+    color: var(--text);
     word-break: break-all;
   }
   .fp-actions {
@@ -78,7 +76,7 @@ const key = readFileSync(`public${asc}`, 'utf8').trim();
   }
 
   pre {
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
     line-height: 1.5;
     color: var(--text-muted);
   }

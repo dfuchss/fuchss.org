@@ -11,8 +11,8 @@ import { FORGE_ICONS } from '../lib/icons.ts';
  * pulled from a package — one path each, and no icon dependency for eight
  * glyphs, plus Material Icons' `work` briefcase for the work page (Apache-2.0,
  * https://fonts.google.com/icons). Every one is a single 24×24 path drawn in
- * `currentColor`, so the row picks up the chip colour and the section accent on
- * hover for free.
+ * `currentColor`, so the row picks up the chip colour and its hover state for
+ * free.
  *
  * Every profile is optional: a null (or missing) value in socials.yml drops its
  * chip, and with none set the row does not render at all.
@@ -123,14 +123,20 @@ const links = profiles.flatMap((profile) =>
     padding: 0;
   }
 
-  /* Square-in-a-circle: `.chip` supplies the pill border and the hover accent,
-     this only drops the text padding and fixes the tap target. */
+  /* Square icon button: `.chip` supplies the border and the hover state, this
+     drops the text padding and fixes the tap target. */
   .social {
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.5rem;
+    height: 2.5rem;
     padding: 0;
     display: grid;
     place-items: center;
+  }
+  @media (pointer: coarse) {
+    .social {
+      width: var(--tap);
+      height: var(--tap);
+    }
   }
   .social svg {
     fill: currentColor;

@@ -26,13 +26,13 @@ const external = Boolean(project.data.redirect);
           loading="lazy"
         />
       ) : (
-        <span class="logo logo-fallback mono" aria-hidden="true">
+        <span class="logo logo-fallback" aria-hidden="true">
           {project.data.title.slice(0, 2)}
         </span>
       )}
       <h3>{project.data.title}</h3>
       {external && (
-        <span class="ext mono" aria-label="external link">
+        <span class="ext" aria-label="external link">
           ↗
         </span>
       )}
@@ -46,22 +46,28 @@ const external = Boolean(project.data.redirect);
     list-style: none;
   }
 
-  /* Flat like the rest of the site: a hairline rule instead of a filled tile. */
+  /* A quiet bordered tile; the border and title lift on hover. */
   .pcard {
     display: grid;
+    align-content: start;
     gap: 0.6rem;
     height: 100%;
-    padding: 1rem 0 0;
-    border-top: 1px solid var(--border);
+    padding: 1.1rem 1.2rem;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
     text-decoration: none;
     color: inherit;
-    transition: border-color var(--dur) var(--ease);
+    transition:
+      border-color var(--dur) var(--ease),
+      background var(--dur) var(--ease);
   }
   .pcard:hover {
-    border-top-color: var(--sec-line);
+    border-color: var(--border-strong);
+    background: var(--bg-2);
   }
   .pcard:hover h3 {
-    color: var(--sec-strong);
+    color: var(--accent-strong);
   }
 
   .top {
@@ -80,19 +86,17 @@ const external = Boolean(project.data.redirect);
   .logo-fallback {
     display: grid;
     place-items: center;
-    background: var(--sec-dim);
-    border: 1px solid var(--sec-line);
-    color: var(--sec);
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
     text-transform: uppercase;
     font-weight: 600;
   }
 
   h3 {
     margin: 0;
-    font-size: 1.0625rem;
-  }
-  .pcard:hover h3 {
-    color: var(--sec-strong);
+    font-size: var(--fs-lead);
+    transition: color var(--dur) var(--ease);
   }
 
   .ext {

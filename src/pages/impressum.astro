@@ -10,13 +10,11 @@ const email = need(data.email, 'impressum.email');
 
 <Base title={data.title} description={data.description}>
   <section class="wrap section">
-    <p class="kicker" data-sigil="none">
-      {data.kicker}
-    </p>
+    <p class="kicker">{data.kicker}</p>
     <h1>Impressum</h1>
 
     <div class="contact card">
-      <h2 class="mono">Kontakt</h2>
+      <h2>Kontakt</h2>
       <p>{cv.name}</p>
       <p>
         E-Mail: <Email address={email} />
@@ -36,9 +34,10 @@ const email = need(data.email, 'impressum.email');
   }
   .contact h2 {
     margin: 0 0 0.6rem;
-    font-size: var(--fs-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--text-faint);
-    text-transform: lowercase;
   }
   .contact p {
     margin: 0 0 0.25rem;
@@ -46,11 +45,10 @@ const email = need(data.email, 'impressum.email');
 
   /* The legal text is Markdown, so its elements are not scoped to this page. */
   .legal {
-    max-width: 72ch;
+    max-width: var(--measure);
   }
   .legal :global(h3) {
     font-size: 1rem;
-    color: var(--sec-strong);
     margin-bottom: 0.4rem;
   }
   .legal :global(p) {
@@ -63,8 +61,7 @@ const email = need(data.email, 'impressum.email');
     margin: 2.5rem 0 1em;
     padding-top: 1.25rem;
     border-top: 1px solid var(--border);
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     color: var(--text-faint);
-    max-width: 72ch;
   }
 </style>

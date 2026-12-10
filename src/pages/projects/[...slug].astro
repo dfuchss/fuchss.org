@@ -26,8 +26,8 @@ const category = await getEntry(projectData.category);
 ---
 
 <Base section="projects" title={projectData.title} description={projectData.description}>
-  <article class="wrap section">
-    <p class="kicker" data-sigil="none">
+  <article class="wrap narrow section">
+    <p class="kicker">
       <a href="/projects/">projects</a> /{' '}
       <a href={`/projects/#${category.id}`}>{category.data.short.toLowerCase()}</a> / {project.id}
     </p>
@@ -78,25 +78,13 @@ const category = await getEntry(projectData.category);
     </Prose>
     <Lightbox label={need(page.imageDialogLabel, 'projects.imageDialogLabel')} />
 
-    <p class="back mono">
+    <p class="back">
       <a href="/projects/">{need(page.backLink, 'projects.backLink')}</a>
     </p>
   </article>
 </Base>
 
 <style>
-  .kicker a {
-    color: var(--text-faint);
-  }
-  .kicker a:hover {
-    color: var(--sec);
-  }
-
-  /* Same reading column as `.prose`, so both rules line up with the text. */
-  .head,
-  .back {
-    max-width: var(--measure);
-  }
   .head {
     display: flex;
     align-items: flex-start;
@@ -119,8 +107,8 @@ const category = await getEntry(projectData.category);
     margin-bottom: 0.25rem;
   }
   .desc {
-    max-width: 60ch;
     color: var(--text-muted);
+    font-size: var(--fs-lead);
     margin: 0;
   }
   .actions {
@@ -130,10 +118,8 @@ const category = await getEntry(projectData.category);
     margin: 1.1rem 0 0;
   }
   .chip.primary {
-    gap: 0.6ch;
-    border-color: var(--sec-line);
-    background: var(--sec-dim);
-    color: var(--sec-strong);
+    border-color: var(--accent-line);
+    color: var(--accent-strong);
   }
   .chip svg {
     fill: currentColor;
@@ -143,16 +129,17 @@ const category = await getEntry(projectData.category);
     margin-top: 3rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--border);
+    font-size: var(--fs-small);
   }
   .back a {
     color: var(--text-muted);
     text-decoration: none;
   }
   .back a:hover {
-    color: var(--sec);
+    color: var(--accent-strong);
   }
 
-  @media (max-width: 34rem) {
+  @media (max-width: 30rem) {
     .head {
       flex-direction: column;
       gap: 0.9rem;

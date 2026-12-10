@@ -1,8 +1,4 @@
 ---
-import '@fontsource/space-grotesk/400.css';
-import '@fontsource/space-grotesk/500.css';
-import '@fontsource/space-grotesk/600.css';
-import '@fontsource/space-grotesk/700.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '../styles/tokens.css';
@@ -24,6 +20,11 @@ const { title, description, section } = Astro.props;
 <html lang="en">
   <head>
     <BaseHead title={title} description={description} />
+    <!-- Set before first paint, so JS-only states (closed menu, hidden reveals)
+         never flash in their no-JS form. -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
     <slot name="head" />
   </head>
   <body data-section={section}>
@@ -37,10 +38,8 @@ const { title, description, section } = Astro.props;
     <Footer />
 
     <script>
-      // Marks JS as available so `.reveal` can start hidden. Without this class
-      // the reveal styles are a no-op, so the page is fully readable with JS off.
-      document.documentElement.classList.add('js');
-
+      // `.reveal` starts hidden only under html.js (set inline in <head>), so the
+      // page is fully readable with JS off.
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const targets = document.querySelectorAll('.reveal');
 

@@ -112,6 +112,8 @@ const pages = defineCollection({
     brandPrompt: z.string().optional(),
     // site-wide: nav.md, footer.md and 404.md share a list of links
     links: z.array(link).optional(),
+    // site/nav: accessible name of the mobile menu button
+    menuLabel: z.string().optional(),
     // home
     statLabels: z
       .object({

@@ -96,7 +96,7 @@ const stats: {
         <li>
           <a href={stat.href}>
             <span class="stat-value">{stat.value}</span>
-            <span class="stat-label mono">
+            <span class="stat-label">
               {stat.scholar && <ScholarMark />}
               {stat.label}
               {stat.scholar && <span class="sr-only"> (Google Scholar)</span>}
@@ -110,9 +110,7 @@ const stats: {
 
   <!-- research: what I work on, then the papers that have a page of their own -->
   <section class="wrap section" id="research" data-section="publications">
-    <p class="kicker" data-sigil="##">
-      research
-    </p>
+    <p class="kicker">research</p>
     <h2>What I work on</h2>
     <ul class="interests">
       {interests.map((interest) => (
@@ -128,7 +126,7 @@ const stats: {
       ))}
     </ol>
 
-    <p class="more mono">
+    <p class="more">
       <a href="/publications/">
         {fill(more.publications, { count: publications.length, year: latestYear })}
       </a>
@@ -137,14 +135,12 @@ const stats: {
 
   <!-- involvement -->
   <section class="wrap section" id="building" data-section="projects">
-    <p class="kicker" data-sigil="##">
-      building
-    </p>
+    <p class="kicker">building</p>
     <h2>Also involved in</h2>
     <div class="involve">
       <Involvement />
     </div>
-    <p class="more mono">
+    <p class="more">
       <a href="/projects/">{more.projects}</a>
     </p>
   </section>
@@ -152,23 +148,21 @@ const stats: {
   <!-- recent posts -->
   {posts.length > 0 && (
     <section class="wrap section" id="writing" data-section="blog">
-      <p class="kicker" data-sigil="##">
-        writing
-      </p>
+      <p class="kicker">writing</p>
       <h2>Recent posts</h2>
       <ul class="postlist">
         {posts.map((post) => (
           <li>
-            <a href={permalink(post.id)}>
-              <time class="mono" datetime={post.data.date.toISOString().slice(0, 10)}>
+            <a class="dated" href={permalink(post.id)}>
+              <time class="dated-label" datetime={post.data.date.toISOString().slice(0, 10)}>
                 {formatPostDate(post.data.date)}
               </time>
-              <span>{post.data.title}</span>
+              <span class="dated-title">{post.data.title}</span>
             </a>
           </li>
         ))}
       </ul>
-      <p class="more mono">
+      <p class="more">
         <a href="/blog/">{more.posts}</a>
       </p>
     </section>
@@ -176,36 +170,34 @@ const stats: {
 
   <!-- contact -->
   <section class="wrap section" id="contact" data-section="cv">
-    <p class="kicker" data-sigil="##">
-      contact
-    </p>
+    <p class="kicker">contact</p>
     <h2>Get in touch</h2>
     <p class="blurb">{contact?.intro}</p>
     <dl class="contact">
-      <div class="line">
-        <dt class="mono">email</dt>
+      <div class="dated">
+        <dt class="dated-label">email</dt>
         <dd>
           <Email address={cv.email} />
         </dd>
       </div>
-      <div class="line">
-        <dt class="mono">matrix</dt>
+      <div class="dated">
+        <dt class="dated-label">matrix</dt>
         <dd>
           <a href={`https://matrix.to/#/${cv.matrix}`} rel="noopener">
             {cv.matrix}
           </a>
         </dd>
       </div>
-      <div class="line">
-        <dt class="mono">pgp</dt>
+      <div class="dated">
+        <dt class="dated-label">pgp</dt>
         <dd>
           <a href="/pgp-key/">{keyId}</a>
           <span class="muted"> — {contact?.pgpNote}</span>
         </dd>
       </div>
       {currentPosition?.url && (
-        <div class="line">
-          <dt class="mono">office</dt>
+        <div class="dated">
+          <dt class="dated-label">office</dt>
           <dd>
             <a href={currentPosition.url} rel="noopener">
               {page.staffLink}
@@ -215,7 +207,7 @@ const stats: {
         </div>
       )}
     </dl>
-    <p class="more mono">
+    <p class="more">
       <a href="/cv/">{more.cv}</a>
     </p>
   </section>
@@ -227,13 +219,10 @@ const stats: {
   }
   .hero-grid {
     display: grid;
-    /* Cap the text column at its reading measure. With `1fr` the column ate all
-       the free width and pushed the portrait to the far edge, leaving ~320px of
-       void between the two. `start` keeps the pair together, left-aligned like
-       every other section on the page. */
-    grid-template-columns: minmax(0, 64ch) auto;
-    justify-content: start;
-    gap: 2.5rem;
+    /* Text capped at its reading measure, the portrait right beside it. */
+    grid-template-columns: minmax(0, 40rem) auto;
+    justify-content: space-between;
+    gap: 2.5rem 3rem;
     align-items: center;
   }
 
@@ -241,15 +230,16 @@ const stats: {
     margin-bottom: 0.35rem;
   }
   .role {
-    font-size: 1.0625rem;
+    font-size: var(--fs-lead);
     color: var(--text-muted);
-    margin-bottom: 0.9rem;
+    margin-bottom: 1rem;
   }
   .role :global(p) {
     margin: 0;
   }
   .pitch {
-    max-width: 56ch;
+    max-width: 60ch;
+    font-size: var(--fs-lead);
     color: var(--text-muted);
     margin-bottom: 1.5rem;
   }
@@ -263,61 +253,61 @@ const stats: {
 
   .portrait {
     margin: 0;
-    text-align: center;
   }
   .portrait img {
-    width: 11rem;
-    height: 11rem;
+    display: block;
+    width: 12rem;
+    height: 12rem;
     border-radius: 50%;
     object-fit: cover;
-    border: 1px solid var(--sec-line);
-    box-shadow: 0 0 0 6px var(--sec-dim);
+    border: 1px solid var(--border-strong);
   }
 
   .stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
     gap: 0.75rem;
     list-style: none;
-    margin: 2.5rem 0 0;
+    margin: 2.75rem 0 0;
     padding: 0;
   }
-  /* No box: a hairline rule over each figure, matching the dividers the rest of
-     the site uses. The number carries the emphasis, not a border. */
   .stats a {
     display: grid;
-    gap: 0.1rem;
-    padding: 0.85rem 0 0;
-    border-top: 1px solid var(--border);
+    align-content: start;
+    gap: 0.15rem;
+    height: 100%;
+    padding: 0.9rem 1rem;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
     text-decoration: none;
     transition: border-color var(--dur) var(--ease);
   }
   .stats a:hover {
-    border-top-color: var(--sec-line);
-  }
-  .stats a:hover .stat-label {
-    color: var(--sec);
+    border-color: var(--border-strong);
   }
   .stat-value {
-    font-family: var(--font-head);
     font-size: 1.75rem;
-    font-weight: 700;
-    line-height: 1.15;
-    color: var(--sec);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
   }
   .stat-label {
-    color: var(--text-faint);
-    font-size: 0.6875rem;
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
   }
   .stat-label :global(svg) {
     margin-right: 0.3em;
     vertical-align: -0.15em;
+    color: var(--text-faint);
   }
   /* Inline after the label, not a row of its own: the margin carries the gap,
      so the markup needs no whitespace expression between the two. */
   .stat-note {
     margin-left: 0.35em;
-    opacity: 0.7;
+    color: var(--text-faint);
   }
 
   .interests {
@@ -330,12 +320,12 @@ const stats: {
   }
 
   .sub {
-    margin: 2.5rem 0 0.5rem;
-    font-size: 1rem;
+    margin: 2.5rem 0 0.4rem;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--text-faint);
-    font-family: var(--font-mono);
-    font-weight: 500;
-    text-transform: lowercase;
   }
 
   .bare {
@@ -345,16 +335,21 @@ const stats: {
   }
 
   .blurb {
-    max-width: 58ch;
+    max-width: 62ch;
     color: var(--text-muted);
     font-size: var(--fs-small);
   }
 
   .more {
     margin: 1.25rem 0 0;
+    font-size: var(--fs-small);
+    font-weight: 500;
   }
   .more a {
     text-decoration: none;
+  }
+  .more a:hover {
+    text-decoration: underline;
   }
 
   .involve :global(ul) {
@@ -367,7 +362,7 @@ const stats: {
     color: var(--text-muted);
   }
   .involve :global(li::marker) {
-    color: var(--sec);
+    color: var(--text-faint);
   }
   .involve :global(em) {
     font-style: normal;
@@ -381,74 +376,31 @@ const stats: {
     list-style: none;
     margin: 1.25rem 0 0;
     padding: 0;
-  }
-  /* The post list and the contact rows are the same object: a label column on a
-     hairline rule. One declaration, so they cannot drift out of alignment. */
-  .postlist a,
-  .contact .line {
-    display: grid;
-    grid-template-columns: 11rem 1fr;
-    gap: 0 1.25rem;
-    padding: 0.6rem 0.5rem;
-    border-top: 1px solid var(--border);
-    font-size: var(--fs-small);
-  }
-  .postlist a {
-    text-decoration: none;
-    color: inherit;
-    border-radius: var(--radius-s);
-  }
-  .postlist a:hover {
-    background: var(--sec-dim);
-    color: var(--sec-strong);
-  }
-  .postlist time {
-    color: var(--text-faint);
+    max-width: var(--measure);
   }
 
-  /* The one filled card left on the page, and it read as a leftover from the
-     old theme: a rounded panel in a page built from hairlines and bare type.
-     It is now the same rule-separated list as the post list above, with the
-     details themselves on the page instead of a link away. */
   .contact {
     margin: 1.25rem 0 0;
-    max-width: 46rem;
-  }
-  .contact .line {
-    align-items: baseline;
-    transition: border-color var(--dur) var(--ease);
-  }
-  .contact .line:hover {
-    border-top-color: var(--sec-line);
-  }
-  .contact dt {
-    color: var(--text-faint);
+    max-width: var(--measure);
   }
   .contact dd {
     margin: 0;
     color: var(--text-muted);
-    font-size: var(--fs-small);
     /* Addresses and fingerprints have no spaces to break at. */
     overflow-wrap: anywhere;
   }
 
-  @media (max-width: 44rem) {
+  @media (max-width: 48rem) {
     .hero-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 1.5rem;
     }
     .portrait {
       order: -1;
-      text-align: left;
     }
     .portrait img {
-      width: 7rem;
-      height: 7rem;
-    }
-    .postlist a,
-    .contact .line {
-      grid-template-columns: 1fr;
-      gap: 0.2rem;
+      width: 6.5rem;
+      height: 6.5rem;
     }
   }
 </style>

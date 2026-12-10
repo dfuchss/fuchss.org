@@ -20,16 +20,14 @@ const numberFormat = new Intl.NumberFormat('en-US');
 
 <Base section="repositories" title={data.title} description={data.description}>
   <section class="wrap section">
-    <p class="kicker" data-sigil="##">
-      repositories
-    </p>
+    <p class="kicker">repositories</p>
     <h1>Repositories</h1>
     <p class="lede">{need(data.lede, 'repositories.lede')}</p>
 
     {user && (
       <div class="ghuser card">
         <div class="ghuser-main">
-          <p class="ghname mono">
+          <p class="ghname">
             <a href={user.htmlUrl} rel="noopener me">
               @{user.login}
             </a>
@@ -38,15 +36,15 @@ const numberFormat = new Intl.NumberFormat('en-US');
         </div>
         <dl class="stats">
           <div>
-            <dt class="mono">repos</dt>
+            <dt>repos</dt>
             <dd>{numberFormat.format(user.publicRepos)}</dd>
           </div>
           <div>
-            <dt class="mono">followers</dt>
+            <dt>followers</dt>
             <dd>{numberFormat.format(user.followers)}</dd>
           </div>
           <div>
-            <dt class="mono">replication packages</dt>
+            <dt>replication packages</dt>
             <dd>{numberFormat.format(zenodo.length)}</dd>
           </div>
         </dl>
@@ -55,7 +53,7 @@ const numberFormat = new Intl.NumberFormat('en-US');
 
     <section class="block">
       <h2>
-        Maintained code <span class="count mono">{repos.length}</span>
+        Maintained code <span class="count">{repos.length}</span>
       </h2>
       <ul class="grid">
         {repos.map(({ full, meta }) => (
@@ -70,7 +68,7 @@ const numberFormat = new Intl.NumberFormat('en-US');
                   {meta.description}
                 </p>
               )}
-              <p class="repo-meta mono">
+              <p class="repo-meta">
                 {meta?.language && (
                   <span class="lang">
                     <span
@@ -90,14 +88,14 @@ const numberFormat = new Intl.NumberFormat('en-US');
           </li>
         ))}
       </ul>
-      <p class="fresh mono">
+      <p class="fresh">
         {fill(need(data.capturedNote, 'repositories.capturedNote'), { date: github.fetched })}
       </p>
     </section>
 
     <section class="block">
       <h2>
-        Replication packages <span class="count mono">{zenodo.length}</span>
+        Replication packages <span class="count">{zenodo.length}</span>
       </h2>
       <p class="blurb">{data.replicationIntro}</p>
       <ul class="doi-list">
@@ -115,14 +113,10 @@ const numberFormat = new Intl.NumberFormat('en-US');
 </Base>
 
 <style>
-  .lede,
   .blurb {
     max-width: 62ch;
-    color: var(--text-muted);
-  }
-  .blurb {
     font-size: var(--fs-small);
-    color: var(--text-faint);
+    color: var(--text-muted);
   }
 
   .ghuser {
@@ -130,12 +124,12 @@ const numberFormat = new Intl.NumberFormat('en-US');
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1.25rem;
+    gap: 1.25rem 2rem;
     margin: 1.75rem 0 0;
   }
   .ghname {
     margin: 0 0 0.2rem;
-    font-size: 1rem;
+    font-weight: 600;
   }
   .ghname a {
     text-decoration: none;
@@ -147,73 +141,67 @@ const numberFormat = new Intl.NumberFormat('en-US');
   }
   .stats {
     display: flex;
-    gap: 1.75rem;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
     margin: 0;
   }
   .stats dt {
     color: var(--text-faint);
-    font-size: var(--fs-mono);
+    font-size: var(--fs-xs);
   }
   .stats dd {
     margin: 0;
-    font-family: var(--font-head);
     font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--sec);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
     line-height: 1.2;
-  }
-
-  .block {
-    margin-top: 3rem;
-  }
-  .block h2 {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-    padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--border);
-  }
-  .count {
-    font-size: var(--fs-mono);
-    font-weight: 400;
-    color: var(--text-faint);
+    font-variant-numeric: tabular-nums;
   }
 
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-    gap: 0.9rem;
+    gap: 1rem;
     list-style: none;
     margin: 1.25rem 0 0;
     padding: 0;
   }
-  /* Flat like the rest of the site: a hairline rule instead of a filled tile. */
   .repo {
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
     height: 100%;
-    padding: 0.9rem 0 0;
-    border-top: 1px solid var(--border);
+    padding: 1rem 1.1rem;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
     text-decoration: none;
     color: inherit;
-    transition: border-color var(--dur) var(--ease);
+    transition:
+      border-color var(--dur) var(--ease),
+      background var(--dur) var(--ease);
   }
   .repo:hover {
-    border-top-color: var(--sec-line);
-  }
-  .repo:hover .repo-name {
-    color: var(--sec-strong);
+    border-color: var(--border-strong);
+    background: var(--bg-2);
   }
   .repo-name {
     margin: 0;
-    font-size: 0.875rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    overflow-wrap: anywhere;
   }
   .owner {
     color: var(--text-faint);
   }
+  .repo strong {
+    font-weight: 500;
+    color: var(--text);
+    transition: color var(--dur) var(--ease);
+  }
   .repo:hover strong {
-    color: var(--sec-strong);
+    color: var(--accent-strong);
   }
   /* GitHub descriptions run anywhere from four words to four lines. Clamping
      keeps a row of cards from being dominated by whichever repo is wordiest;
@@ -231,17 +219,19 @@ const numberFormat = new Intl.NumberFormat('en-US');
   .repo-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.9rem;
-    /* `auto` top margin pins the stats line to the bottom of the cell, so the
+    gap: 0.25rem 1rem;
+    /* `auto` top margin pins the stats line to the bottom of the card, so the
        rows line up across columns whatever length the descriptions are. */
     margin: auto 0 0;
+    padding-top: 0.25rem;
     color: var(--text-faint);
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
   }
   .lang {
     display: inline-flex;
     align-items: center;
-    gap: 0.4ch;
+    gap: 0.5ch;
   }
   .dot {
     width: 0.55rem;
@@ -255,7 +245,7 @@ const numberFormat = new Intl.NumberFormat('en-US');
   .fresh {
     margin: 1rem 0 0;
     color: var(--text-faint);
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
   }
 
   .doi-list {
@@ -268,23 +258,23 @@ const numberFormat = new Intl.NumberFormat('en-US');
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.5rem 1rem;
-    padding: 0.65rem 0.25rem;
+    gap: 0.25rem 1.5rem;
+    padding: 0.75rem 0;
     border-top: 1px solid var(--border);
     text-decoration: none;
     color: inherit;
   }
-  .doi:hover {
-    background: var(--sec-dim);
-  }
   .doi-name {
     font-size: var(--fs-small);
+    font-weight: 500;
+    transition: color var(--dur) var(--ease);
   }
   .doi:hover .doi-name {
-    color: var(--sec-strong);
+    color: var(--accent-strong);
   }
   .doi-id {
     color: var(--text-faint);
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
+    overflow-wrap: anywhere;
   }
 </style>

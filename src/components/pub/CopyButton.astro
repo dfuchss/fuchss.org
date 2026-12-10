@@ -58,19 +58,22 @@ const { target, label = 'Copy BibTeX' } = Astro.props;
 <style>
   .copy {
     position: absolute;
-    top: 0.55rem;
-    right: 0.55rem;
+    top: 0.5rem;
+    right: 0.5rem;
     z-index: 1;
-    cursor: pointer;
-    background: var(--bg-3);
-    box-shadow: 0 0 0 4px var(--bg-1);
-    /* Icon-only: the chip is square, and the label lives in aria-label/title. */
-    padding: 0.4em;
-    line-height: 0;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    justify-content: center;
+    background: var(--bg-2);
   }
-  .copy:hover {
-    border-color: var(--sec-line);
-    color: var(--sec-strong);
+  @media (pointer: coarse) {
+    .copy {
+      top: 0.25rem;
+      right: 0.25rem;
+      width: var(--tap);
+      height: var(--tap);
+    }
   }
   .copy svg {
     fill: none;
@@ -87,7 +90,7 @@ const { target, label = 'Copy BibTeX' } = Astro.props;
     display: block;
   }
   .copy.is-copied {
-    border-color: var(--sec-line);
-    color: var(--sec);
+    border-color: var(--accent-line);
+    color: var(--accent);
   }
 </style>

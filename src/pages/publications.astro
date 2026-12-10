@@ -46,9 +46,7 @@ const metrics = need(page.metrics, 'publications.metrics').map((metric, index) =
 
 <Base section="publications" title={page.title} description={page.description}>
   <section class="wrap section">
-    <p class="kicker" data-sigil="##">
-      publications
-    </p>
+    <p class="kicker">publications</p>
     <h1>Publications</h1>
     <p class="lede">
       {fill(need(page.lede, 'publications.lede'), {
@@ -61,13 +59,13 @@ const metrics = need(page.metrics, 'publications.metrics').map((metric, index) =
       {metrics.map((metric) => (
         <li>
           <a class="metric" href={scholarUrl} rel="noopener">
-            <span class="metric-label mono">
+            <span class="metric-label">
               <ScholarMark />
               {metric.label}
               <span class="sr-only"> (Google Scholar)</span>
             </span>
             <span class="metric-value">{metric.value}</span>
-            <span class="metric-sub mono">{metric.sub}</span>
+            <span class="metric-sub">{metric.sub}</span>
           </a>
         </li>
       ))}
@@ -84,14 +82,14 @@ const metrics = need(page.metrics, 'publications.metrics').map((metric, index) =
         autocomplete="off"
         hidden
       />
-      <p class="no-results mono" hidden>
+      <p class="no-results" hidden>
         {page.noResults}
       </p>
     </div>
 
     {years.map((year) => (
       <section class="year" data-year={year}>
-        <h2 class="year-head mono">{year}</h2>
+        <h2 class="year-head">{year}</h2>
         <ol class="entries">
           {byYear.get(year)!.map((publication) => (
             <PubEntry publication={publication} paperPage={paperPageFor.get(publication.id)} />
@@ -156,52 +154,49 @@ const metrics = need(page.metrics, 'publications.metrics').map((metric, index) =
 </script>
 
 <style>
-  .lede {
-    max-width: 60ch;
-    color: var(--text-muted);
-  }
-
   .metrics {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
     gap: 0.75rem;
     list-style: none;
     margin: 1.75rem 0;
     padding: 0;
   }
 
-  /* Flat, like the homepage stats: a hairline rule instead of a card. */
   .metric {
     display: grid;
     gap: 0.15rem;
-    padding: 0.85rem 0 0;
-    border-top: 1px solid var(--border);
+    height: 100%;
+    padding: 0.9rem 1rem;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
     text-decoration: none;
     transition: border-color var(--dur) var(--ease);
   }
   .metric:hover {
-    border-top-color: var(--sec-line);
-  }
-  .metric:hover .metric-label {
-    color: var(--sec);
+    border-color: var(--border-strong);
   }
   .metric-label {
-    color: var(--text-faint);
+    font-size: var(--fs-small);
+    color: var(--text-muted);
   }
   .metric-label :global(svg) {
-    margin-right: 0.3em;
+    margin-right: 0.35em;
     vertical-align: -0.15em;
+    color: var(--text-faint);
   }
   .metric-value {
-    font-family: var(--font-head);
-    font-size: 2rem;
-    font-weight: 700;
-    line-height: 1.1;
-    color: var(--sec);
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
   }
   .metric-sub {
     color: var(--text-faint);
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
   }
 
   .search {
@@ -210,16 +205,21 @@ const metrics = need(page.metrics, 'publications.metrics').map((metric, index) =
   .search input {
     width: 100%;
     max-width: 28rem;
-    padding: 0.6rem 0.85rem;
-    font-family: var(--font-mono);
-    font-size: var(--fs-mono);
+    min-height: var(--tap);
+    padding: 0.55rem 0.85rem;
+    font: inherit;
+    font-size: var(--fs-small);
     color: var(--text);
     background: var(--bg-1);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-s);
   }
+  .search input::placeholder {
+    color: var(--text-faint);
+  }
   .search input:focus-visible {
-    border-color: var(--sec-line);
+    border-color: var(--accent);
+    outline-offset: 0;
   }
   .no-results {
     color: var(--text-faint);
@@ -227,19 +227,19 @@ const metrics = need(page.metrics, 'publications.metrics').map((metric, index) =
   }
 
   .year {
-    margin-top: 2.25rem;
+    margin-top: 2.5rem;
   }
-  /* A flat section marker rather than a sticky pill: the pill floated over the
-     entries as you scrolled and stacked up wherever two years sat close. */
+  /* A flat section marker: the year, then a rule to the edge. */
   .year-head {
     display: flex;
     align-items: center;
-    gap: 0.9rem;
+    gap: 1rem;
     margin: 0;
-    font-size: var(--fs-mono);
-    font-family: var(--font-mono);
-    font-weight: 500;
-    color: var(--sec);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
   }
   .year-head::after {
     content: '';
@@ -252,5 +252,9 @@ const metrics = need(page.metrics, 'publications.metrics').map((metric, index) =
     list-style: none;
     margin: 0.5rem 0 0;
     padding: 0;
+  }
+  /* The year heading already draws the rule above the first entry. */
+  .entries > :global(li:first-child) {
+    border-top: 0;
   }
 </style>

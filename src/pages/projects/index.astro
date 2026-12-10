@@ -25,13 +25,11 @@ const grouped = groups.map((group) => ({
 
 <Base section="projects" title={data.title} description={data.description}>
   <section class="wrap section">
-    <p class="kicker" data-sigil="##">
-      projects
-    </p>
+    <p class="kicker">projects</p>
     <h1>Projects</h1>
     <p class="lede">{fill(need(data.lede, 'projects.lede'), { count: projects.length })}</p>
 
-    <nav class="jump mono" aria-label="Jump to category">
+    <nav class="jump" aria-label="Jump to category">
       {grouped.map((group) => (
         <a class="chip" href={`#${group.id}`}>
           {group.label.toLowerCase()} <span>{group.items.length}</span>
@@ -54,11 +52,6 @@ const grouped = groups.map((group) => ({
 </Base>
 
 <style>
-  .lede {
-    max-width: 62ch;
-    color: var(--text-muted);
-  }
-
   .group {
     margin-top: 3rem;
   }
@@ -66,16 +59,16 @@ const grouped = groups.map((group) => ({
     margin-bottom: 0.25rem;
   }
   .blurb {
-    max-width: 60ch;
-    color: var(--text-faint);
+    max-width: 62ch;
+    color: var(--text-muted);
     font-size: var(--fs-small);
     margin-bottom: 1.25rem;
   }
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    gap: 0.9rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
     margin: 0;
     padding: 0;
   }

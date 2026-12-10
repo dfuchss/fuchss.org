@@ -8,4 +8,6 @@ links:
   - { label: 'blog', href: '/blog/', section: 'blog' }
   - { label: 'repositories', href: '/repositories/', section: 'repositories' }
   - { label: 'cv', href: '/cv/', section: 'cv' }
+# Accessible name of the menu button that replaces the links on narrow screens.
+menuLabel: 'Menu'
 ---

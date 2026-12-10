@@ -31,9 +31,7 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
   <section class="wrap section">
     <div class="profile">
       <div class="profile-text">
-        <p class="kicker" data-sigil="##">
-          cv
-        </p>
+        <p class="kicker">cv</p>
         <h1>Curriculum vitae</h1>
         <p class="summary">{cv.summary}</p>
         <ul class="interests">
@@ -41,7 +39,7 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
             <li class="chip">{research.bullet}</li>
           ))}
         </ul>
-        <p class="contact mono">
+        <p class="contact">
           <Email address={cv.email} />
           <span aria-hidden="true">·</span>
           <a href={`https://matrix.to/#/${cv.matrix}`} rel="noopener">
@@ -58,8 +56,8 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
       <h2>Experience</h2>
       <ol class="timeline">
         {main.map((job) => (
-          <li>
-            <span class="when mono">{dateRange(job.start_date, job.end_date)}</span>
+          <li class:list={{ current: !job.end_date }}>
+            <span class="when">{dateRange(job.start_date, job.end_date)}</span>
             <div class="what">
               <h3>{job.position}</h3>
               <p class="where">
@@ -85,7 +83,7 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
           <ol class="timeline compact">
             {assistantships.map((job) => (
               <li>
-                <span class="when mono">{dateRange(job.start_date, job.end_date)}</span>
+                <span class="when">{dateRange(job.start_date, job.end_date)}</span>
                 <div class="what">
                   <h3>{job.position}</h3>
                   {job.summary && <p class="detail">{job.summary}</p>}
@@ -104,8 +102,8 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
         {sections.Education.map((education) => {
           const thesis = thesisOf(education.area);
           return (
-            <li>
-              <span class="when mono">
+            <li class:list={{ current: !education.end_date }}>
+              <span class="when">
                 {education.start_date} — {education.end_date ?? present}
               </span>
               <div class="what">
@@ -122,7 +120,7 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
                 </p>
                 {thesis && (
                   <p class="detail">
-                    <span class="label mono">thesis</span> {thesis}
+                    <span class="label">thesis</span> {thesis}
                   </p>
                 )}
               </div>
@@ -136,14 +134,14 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
     <section class="block" id="teaching">
       <h2>
         Teaching{' '}
-        <span class="count mono">
+        <span class="count">
           {fill(need(data.teachingCount, 'cv.teachingCount'), { count: courses.length })}
         </span>
       </h2>
       <ul class="courses">
         {current.map((offering) => (
           <li class="course now">
-            <span class="sem mono">{offering.semester}</span>
+            <span class="sem">{offering.semester}</span>
             <span class="cname">
               {offering.url ? (
                 <a href={offering.url} rel="noopener">
@@ -153,7 +151,7 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
                 offering.course
               )}
             </span>
-            <span class="ctype mono">{offering.type}</span>
+            <span class="ctype">{offering.type}</span>
           </li>
         ))}
       </ul>
@@ -165,7 +163,7 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
           <ul class="courses">
             {past.map((offering) => (
               <li class="course">
-                <span class="sem mono">{offering.semester}</span>
+                <span class="sem">{offering.semester}</span>
                 <span class="cname">
                   {offering.url ? (
                     <a href={offering.url} rel="noopener">
@@ -175,7 +173,7 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
                     offering.course
                   )}
                 </span>
-                <span class="ctype mono">{offering.type}</span>
+                <span class="ctype">{offering.type}</span>
               </li>
             ))}
           </ul>
@@ -192,7 +190,7 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
             <h3>
               {project.url ? <a href={project.url}>{project.name}</a> : project.name}
               {project.start_date && (
-                <span class="since mono">
+                <span class="since">
                   {fill(need(data.since, 'cv.since'), { date: project.start_date })}
                 </span>
               )}
@@ -215,8 +213,8 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
       <h2>Awards &amp; recognition</h2>
       <ul class="rows">
         {sections.Awards.map((award) => (
-          <li>
-            <span class="when mono">{formatDate(award.date)}</span>
+          <li class="dated">
+            <span class="when">{formatDate(award.date)}</span>
             <span class="rowtext">
               {award.url ? (
                 <a href={award.url} rel="noopener">
@@ -237,8 +235,8 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
       <h2>Certificates</h2>
       <ul class="rows">
         {sections.Certificates.map((certificate) => (
-          <li>
-            <span class="when mono">{formatDate(certificate.date)}</span>
+          <li class="dated">
+            <span class="when">{formatDate(certificate.date)}</span>
             <span class="rowtext">
               {certificate.url ? (
                 <a href={certificate.url} rel="noopener">
@@ -259,8 +257,8 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
       <h2>Community service</h2>
       <ul class="rows">
         {sections.Community.map((item) => (
-          <li>
-            <span class="when mono">{item.label}</span>
+          <li class="dated">
+            <span class="when">{item.label}</span>
             <span class="rowtext">
               {parseDetails(item.details).map((part, i) => (
                 <>
@@ -285,8 +283,8 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
       <h2>Languages</h2>
       <ul class="rows">
         {sections.Languages.map((language) => (
-          <li>
-            <span class="when mono">{language.name}</span>
+          <li class="dated">
+            <span class="when">{language.name}</span>
             <span class="rowtext">{language.summary}</span>
           </li>
         ))}
@@ -296,42 +294,29 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
 </Base>
 
 <style>
-  /* No box: the lede reads as prose, closed off by the same hairline the rest
-     of the site uses to separate sections. */
+  /* Same shape as the home page hero: text at its measure, portrait beside it,
+     closed off by a hairline. */
   .profile {
     display: grid;
-    /* Same as the home page hero: cap the text at its reading measure so the
-       portrait sits beside it rather than across a void at the far edge. */
-    grid-template-columns: minmax(0, 64ch) auto;
-    justify-content: start;
-    gap: 2.5rem;
+    grid-template-columns: minmax(0, 40rem) auto;
+    justify-content: space-between;
+    gap: 2.5rem 3rem;
     align-items: center;
-    margin-bottom: 3rem;
-    padding-bottom: 1.75rem;
+    margin-bottom: 1rem;
+    padding-bottom: 2rem;
     border-bottom: 1px solid var(--border);
   }
-  /* Matches the home page hero portrait exactly. */
   .portrait {
-    width: 11rem;
-    height: 11rem;
+    display: block;
+    width: 12rem;
+    height: 12rem;
     border-radius: 50%;
     object-fit: cover;
-    border: 1px solid var(--sec-line);
-    box-shadow: 0 0 0 6px var(--sec-dim);
-  }
-  @media (max-width: 44rem) {
-    .profile {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
-    .portrait {
-      order: -1;
-      width: 7rem;
-      height: 7rem;
-    }
+    border: 1px solid var(--border-strong);
   }
   .summary {
     color: var(--text-muted);
+    font-size: var(--fs-lead);
   }
   .interests {
     display: flex;
@@ -344,29 +329,14 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
   .contact {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5ch;
+    gap: 0.25rem 0.75ch;
     align-items: center;
     margin: 0;
     color: var(--text-faint);
+    font-size: var(--fs-small);
+    overflow-wrap: anywhere;
   }
 
-  .block {
-    margin-top: 3rem;
-  }
-  .block h2 {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-    padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--border);
-  }
-  .count {
-    font-size: var(--fs-mono);
-    color: var(--text-faint);
-    font-weight: 400;
-  }
-
-  /* timeline: a date rail on the left, content on the right */
   .timeline,
   .rows,
   .courses {
@@ -375,13 +345,13 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
     padding: 0;
   }
 
+  /* timeline: a date rail on the left, content on the right. The column
+     matches `.dated` in base.css so every date on the page lines up. */
   .timeline > li {
-    /* One anchor for both the dot and the rail: they were positioned from
-       different offsets (-0.5rem vs -0.19rem) and sat ~2px apart. */
-    --rail: 10.25rem;
+    --rail: 10.75rem;
     display: grid;
-    grid-template-columns: 10.5rem 1fr;
-    gap: 0 1.25rem;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 0 1.5rem;
     padding-bottom: 1.5rem;
     position: relative;
   }
@@ -389,13 +359,17 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
     content: '';
     position: absolute;
     left: var(--rail);
-    top: 0.45rem;
+    top: 0.5rem;
     margin-left: -3.5px;
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--sec);
-    box-shadow: 0 0 0 4px var(--sec-dim);
+    background: var(--bg);
+    border: 1.5px solid var(--text-faint);
+  }
+  .timeline > li.current::before {
+    border-color: var(--accent);
+    background: var(--accent);
   }
   .timeline > li:not(:last-child)::after {
     content: '';
@@ -410,11 +384,16 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
 
   .when {
     color: var(--text-faint);
-    padding-top: 0.15rem;
+    font-size: var(--fs-small);
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.1rem;
+  }
+  .what {
+    padding-left: 0.75rem;
   }
   .what h3 {
     margin: 0 0 0.15rem;
-    font-size: 1.0625rem;
+    font-size: var(--fs-lead);
   }
   .where {
     margin: 0 0 0.3rem;
@@ -431,8 +410,12 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
     color: var(--text-faint);
   }
   .label {
-    color: var(--sec);
-    margin-right: 0.3ch;
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-right: 0.5ch;
   }
 
   .timeline.compact > li {
@@ -443,75 +426,84 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
     margin-top: 0.5rem;
   }
   .more summary {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: var(--fs-mono);
-    color: var(--sec);
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    font-size: var(--fs-small);
+    font-weight: 500;
+    color: var(--accent);
     cursor: pointer;
-    padding: 0.35rem 0.7rem;
-    border: 1px solid var(--sec-line);
-    border-radius: 999px;
-    background: var(--sec-dim);
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-s);
+    transition:
+      border-color var(--dur) var(--ease),
+      background var(--dur) var(--ease);
   }
   .more summary:hover {
-    background: color-mix(in srgb, var(--sec-dim) 160%, transparent);
+    border-color: var(--accent-line);
+    background: var(--bg-2);
+  }
+  .more[open] summary {
+    margin-bottom: 0.75rem;
+  }
+  @media (pointer: coarse) {
+    .more summary {
+      min-height: var(--tap);
+    }
   }
 
-  .rows > li {
-    display: grid;
-    grid-template-columns: 10.5rem 1fr;
-    gap: 0 1.25rem;
-    padding: 0.6rem 0;
-    border-top: 1px solid var(--border);
-  }
   .rowtext {
     font-size: var(--fs-small);
   }
 
   .course {
     display: grid;
-    grid-template-columns: 6.5rem 1fr auto;
-    gap: 0 1rem;
-    padding: 0.55rem 0;
+    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+    gap: 0.15rem 1rem;
+    padding: 0.6rem 0;
     border-top: 1px solid var(--border);
     font-size: var(--fs-small);
     align-items: baseline;
   }
   .course .sem {
     color: var(--text-faint);
+    font-variant-numeric: tabular-nums;
   }
   .course.now .sem {
-    color: var(--sec);
+    color: var(--accent);
   }
   .ctype {
     color: var(--text-faint);
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
   }
 
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-    gap: 1.4rem 1.6rem;
+    gap: 1rem;
     list-style: none;
     margin: 1.25rem 0 0;
     padding: 0;
   }
   .cards > li {
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--border);
+    padding: 1rem 1.1rem;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
   }
   .cards h3 {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.6rem;
+    gap: 0.25rem 0.6rem;
     margin: 0 0 0.4rem;
-    font-size: 1rem;
+    font-size: var(--fs-body);
   }
   .since {
     color: var(--text-faint);
     font-weight: 400;
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
   }
   .hl {
     display: flex;
@@ -520,21 +512,41 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
     margin: 0.6rem 0 0;
   }
 
-  @media (max-width: 42rem) {
-    .timeline > li,
-    .rows > li {
-      grid-template-columns: 1fr;
-      gap: 0.25rem;
+  @media (max-width: 48rem) {
+    .profile {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
     }
-    .timeline > li::before,
-    .timeline > li::after {
-      display: none;
+    .portrait {
+      order: -1;
+      width: 6.5rem;
+      height: 6.5rem;
     }
+    /* The rail moves to the left edge; dates sit above their entries. */
+    .timeline > li {
+      --rail: 0px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+      padding-left: 1.25rem;
+    }
+    .timeline > li::before {
+      left: 3.5px;
+      margin-left: 0;
+      top: 0.45rem;
+    }
+    .timeline > li:not(:last-child)::after {
+      left: 7px;
+    }
+    .what {
+      padding-left: 0;
+    }
+    /* Semester and type on one line, the course name under them. */
     .course {
-      grid-template-columns: 5rem 1fr;
+      grid-template-columns: minmax(0, 1fr) auto;
     }
-    .ctype {
-      grid-column: 2;
+    .cname {
+      grid-row: 2;
+      grid-column: 1 / -1;
     }
   }
 

@@ -29,14 +29,14 @@ const older = index < allPosts.length - 1 ? allPosts[index + 1] : undefined;
 ---
 
 <Base section="blog" title={postData.title} description={postData.description}>
-  <article class="wrap section">
-    <p class="kicker" data-sigil="none">
+  <article class="wrap narrow section">
+    <p class="kicker">
       <a href="/blog/">blog</a>
     </p>
 
     <header class="head">
       <h1>{postData.title}</h1>
-      <p class="meta mono">
+      <p class="meta">
         <time datetime={postData.date.toISOString().slice(0, 10)}>
           {formatPostDate(postData.date)}
         </time>
@@ -60,7 +60,7 @@ const older = index < allPosts.length - 1 ? allPosts[index + 1] : undefined;
     <nav class="pager" aria-label="More posts">
       {older ? (
         <a class="prev" href={permalink(older.id)}>
-          <span class="mono">{blog.older}</span>
+          <span class="pager-label">{blog.older}</span>
           <span>{older.data.title}</span>
         </a>
       ) : (
@@ -68,7 +68,7 @@ const older = index < allPosts.length - 1 ? allPosts[index + 1] : undefined;
       )}
       {newer && (
         <a class="next" href={permalink(newer.id)}>
-          <span class="mono">{blog.newer}</span>
+          <span class="pager-label">{blog.newer}</span>
           <span>{newer.data.title}</span>
         </a>
       )}
@@ -77,37 +77,26 @@ const older = index < allPosts.length - 1 ? allPosts[index + 1] : undefined;
 </Base>
 
 <style>
-  .kicker a {
-    color: var(--text-faint);
-  }
-  .kicker a:hover {
-    color: var(--sec);
-  }
-  /* Held to the reading column with `.prose`, so the two rules and the pager
-     share its right edge rather than running to the full wrap. */
-  .head,
-  .pager {
-    max-width: var(--measure);
-  }
   .head {
     margin-bottom: 2rem;
-    padding-bottom: 1.25rem;
+    padding-bottom: 1.5rem;
     border-bottom: 1px solid var(--border);
   }
   h1 {
-    max-width: 40ch;
+    overflow-wrap: break-word;
   }
   .meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6ch;
+    gap: 0.25rem 0.75ch;
     align-items: center;
     color: var(--text-faint);
-    margin-bottom: 0.6rem;
+    font-size: var(--fs-small);
+    margin-bottom: 0.75rem;
   }
   .desc {
-    max-width: 62ch;
     color: var(--text-muted);
+    font-size: var(--fs-lead);
     margin: 0;
   }
 
@@ -121,27 +110,30 @@ const older = index < allPosts.length - 1 ? allPosts[index + 1] : undefined;
   }
   .pager a {
     display: grid;
+    align-content: start;
     gap: 0.25rem;
     padding: 0.9rem 1rem;
     background: var(--bg-1);
     border: 1px solid var(--border);
     border-radius: var(--radius-m);
     text-decoration: none;
-    font-size: var(--fs-small);
-    color: var(--text-muted);
+    font-weight: 500;
+    color: var(--text);
+    transition: border-color var(--dur) var(--ease);
   }
   .pager a:hover {
-    border-color: var(--sec-line);
-    color: var(--sec-strong);
+    border-color: var(--border-strong);
+    color: var(--accent-strong);
   }
   .pager .next {
     text-align: right;
   }
-  .pager .mono {
+  .pager-label {
     color: var(--text-faint);
-    font-size: 0.6875rem;
+    font-size: var(--fs-xs);
+    font-weight: 400;
   }
-  @media (max-width: 34rem) {
+  @media (max-width: 30rem) {
     .pager {
       grid-template-columns: 1fr;
     }

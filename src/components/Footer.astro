@@ -11,7 +11,7 @@ const year = new Date().getFullYear();
 
 <footer class="footer">
   <div class="wrap">
-    <p class="meta mono">
+    <p class="meta">
       <span>
         © {year} {cv.name}
       </span>
@@ -32,17 +32,18 @@ const year = new Date().getFullYear();
 
 <style>
   .footer {
-    margin-top: clamp(3rem, 8vw, 6rem);
+    margin-top: clamp(3rem, 8vw, 5rem);
     border-top: 1px solid var(--border);
-    padding-block: 2rem 3rem;
+    padding-block: 1.75rem 2.5rem;
   }
 
   .meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5ch;
+    gap: 0.25rem 0.75ch;
     align-items: center;
     color: var(--text-faint);
+    font-size: var(--fs-xs);
     margin: 0;
   }
   .meta a {
@@ -50,6 +51,7 @@ const year = new Date().getFullYear();
     text-decoration: none;
   }
   .meta a:hover {
-    color: var(--sec-strong);
+    color: var(--accent-strong);
+    text-decoration: underline;
   }
 </style>
