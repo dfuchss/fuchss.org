@@ -55,7 +55,12 @@ const older = index < allPosts.length - 1 ? allPosts[index + 1] : undefined;
     <Prose>
       <Content />
     </Prose>
-    <Lightbox label={need(blog.imageDialogLabel, 'blog.imageDialogLabel')} />
+    <Lightbox
+      label={need(blog.imageDialogLabel, 'blog.imageDialogLabel')}
+      previousLabel={need(blog.imagePreviousLabel, 'blog.imagePreviousLabel')}
+      nextLabel={need(blog.imageNextLabel, 'blog.imageNextLabel')}
+      closeLabel={need(blog.imageCloseLabel, 'blog.imageCloseLabel')}
+    />
 
     <nav class="pager" aria-label="More posts">
       {older ? (

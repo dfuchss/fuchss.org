@@ -11,4 +11,8 @@ archivedLabel: 'Former project'
 sourceLabel: 'Source on {host}'
 # Accessible name of the dialog that enlarges a screenshot; click or Escape closes it.
 imageDialogLabel: 'Enlarged image'
+# Buttons of that dialog; with several images it steps through them (arrow keys and swipe too).
+imagePreviousLabel: 'Previous image'
+imageNextLabel: 'Next image'
+imageCloseLabel: 'Close'
 ---

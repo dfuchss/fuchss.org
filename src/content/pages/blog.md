@@ -17,6 +17,10 @@ tagCount:
 backLink: '← all posts'
 # Accessible name of the dialog that enlarges an image in a post.
 imageDialogLabel: 'Enlarged image'
+# Buttons of that dialog; with several images it steps through them (arrow keys and swipe too).
+imagePreviousLabel: 'Previous image'
+imageNextLabel: 'Next image'
+imageCloseLabel: 'Close'
 # Pager at the bottom of a post.
 older: '← older'
 newer: 'newer →'

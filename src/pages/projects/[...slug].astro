@@ -76,7 +76,12 @@ const category = await getEntry(projectData.category);
     <Prose>
       <Content />
     </Prose>
-    <Lightbox label={need(page.imageDialogLabel, 'projects.imageDialogLabel')} />
+    <Lightbox
+      label={need(page.imageDialogLabel, 'projects.imageDialogLabel')}
+      previousLabel={need(page.imagePreviousLabel, 'projects.imagePreviousLabel')}
+      nextLabel={need(page.imageNextLabel, 'projects.imageNextLabel')}
+      closeLabel={need(page.imageCloseLabel, 'projects.imageCloseLabel')}
+    />
 
     <p class="back">
       <a href="/projects/">{need(page.backLink, 'projects.backLink')}</a>

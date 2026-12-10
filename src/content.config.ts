@@ -141,6 +141,10 @@ const pages = defineCollection({
     sourceLabel: z.string().optional(),
     // projects, blog: accessible name of the dialog that enlarges an image
     imageDialogLabel: z.string().optional(),
+    // projects, blog: accessible names of the buttons in that dialog
+    imagePreviousLabel: z.string().optional(),
+    imageNextLabel: z.string().optional(),
+    imageCloseLabel: z.string().optional(),
     counts: z.string().optional(),
     noPosts: z.string().optional(),
     tagTitle: z.string().optional(),
