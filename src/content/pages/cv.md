@@ -5,6 +5,7 @@ description: 'Curriculum vitae of {name} — researcher at KIT: experience, educ
 present: 'present'
 since: 'since {date}'
 teachingCount: '{count} courses'
-assistantships: '{count} teaching assistantships'
-earlierCourses: '{count} earlier courses'
+assistantships: 'Show {count} teaching assistantships'
+earlierCourses: 'Show {count} earlier courses'
+showLess: 'Show less'
 ---

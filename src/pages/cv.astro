@@ -12,11 +12,13 @@ import {
   thesisOf,
   parseDetails,
   splitExperience,
+  runningSemesterKey,
   semesterKey,
 } from '../lib/cv.ts';
 
 const { data } = await getPage('cv');
 const present = need(data.present, 'cv.present');
+const showLess = need(data.showLess, 'cv.showLess');
 const { main, assistantships } = splitExperience(sections.Experience);
 
 const courses = [...sections.Teaching].sort(
@@ -25,6 +27,9 @@ const courses = [...sections.Teaching].sort(
 const currentSemester = courses[0]?.semester;
 const current = courses.filter((offering) => offering.semester === currentSemester);
 const past = courses.filter((offering) => offering.semester !== currentSemester);
+// Highlight the newest semester only while it is running (as of the build).
+const isRunning =
+  currentSemester !== undefined && semesterKey(currentSemester) === runningSemesterKey(new Date());
 ---
 
 <Base section="cv" title={data.title} description={data.description}>
@@ -76,9 +81,17 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
       </ol>
 
       {assistantships.length > 0 && (
-        <details class="more">
+        <details class="more" style="--indent: var(--timeline-indent)">
           <summary>
-            {fill(need(data.assistantships, 'cv.assistantships'), { count: assistantships.length })}
+            <span class="when-closed">
+              {fill(need(data.assistantships, 'cv.assistantships'), {
+                count: assistantships.length,
+              })}
+            </span>
+            <span class="when-open">{showLess}</span>
+            <svg class="chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
           </summary>
           <ol class="timeline compact">
             {assistantships.map((job) => (
@@ -140,7 +153,7 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
       </h2>
       <ul class="courses">
         {current.map((offering) => (
-          <li class="course now">
+          <li class:list={['course', { now: isRunning }]}>
             <span class="sem">{offering.semester}</span>
             <span class="cname">
               {offering.url ? (
@@ -156,9 +169,15 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
         ))}
       </ul>
       {past.length > 0 && (
-        <details class="more">
+        <details class="more" style="--indent: var(--course-indent)">
           <summary>
-            {fill(need(data.earlierCourses, 'cv.earlierCourses'), { count: past.length })}
+            <span class="when-closed">
+              {fill(need(data.earlierCourses, 'cv.earlierCourses'), { count: past.length })}
+            </span>
+            <span class="when-open">{showLess}</span>
+            <svg class="chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" />
+            </svg>
           </summary>
           <ul class="courses">
             {past.map((offering) => (
@@ -422,30 +441,78 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
     padding-bottom: 1rem;
   }
 
+  /* Disclosures sit in the content column, not the date column. */
+  .block {
+    --timeline-indent: 11.5rem;
+    --course-indent: 7.5rem;
+  }
   .more {
-    margin-top: 0.5rem;
+    margin-top: 0.25rem;
+    interpolate-size: allow-keywords;
   }
   .more summary {
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 2.25rem;
+    margin-left: var(--indent, 0);
+    list-style: none;
     font-size: var(--fs-small);
     font-weight: 500;
-    color: var(--accent);
+    color: var(--text-muted);
     cursor: pointer;
-    padding: 0.3rem 0.75rem;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-s);
-    transition:
-      border-color var(--dur) var(--ease),
-      background var(--dur) var(--ease);
+    transition: color var(--dur) var(--ease);
+  }
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+  .more summary::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
   }
   .more summary:hover {
-    border-color: var(--accent-line);
-    background: var(--bg-2);
+    color: var(--accent);
+  }
+  .more .chevron {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: rotate var(--dur) var(--ease);
+  }
+  .more[open] .chevron {
+    rotate: 180deg;
+  }
+  .more .when-open,
+  .more[open] .when-closed {
+    display: none;
+  }
+  .more[open] .when-open {
+    display: inline;
   }
   .more[open] summary {
     margin-bottom: 0.75rem;
+  }
+  /* Smooth open/close where ::details-content is supported. */
+  .more::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 250ms var(--ease),
+      content-visibility 250ms allow-discrete;
+  }
+  .more[open]::details-content {
+    block-size: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .more::details-content,
+    .more .chevron {
+      transition: none;
+    }
   }
   @media (pointer: coarse) {
     .more summary {
@@ -521,6 +588,10 @@ const past = courses.filter((offering) => offering.semester !== currentSemester)
       order: -1;
       width: 6.5rem;
       height: 6.5rem;
+    }
+    .block {
+      --timeline-indent: 1.25rem;
+      --course-indent: 0px;
     }
     /* The rail moves to the left edge; dates sit above their entries. */
     .timeline > li {

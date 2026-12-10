@@ -161,6 +161,7 @@ const pages = defineCollection({
     teachingCount: z.string().optional(),
     assistantships: z.string().optional(),
     earlierCourses: z.string().optional(),
+    showLess: z.string().optional(),
     // site/publication.md
     pdf: z.string().optional(),
     doi: z.string().optional(),

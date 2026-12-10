@@ -135,3 +135,15 @@ export function semesterKey(semester: string): number {
   const year = match[1].length === 2 ? 2000 + Number(match[1]) : Number(match[1]);
   return year * 10 + (semester.startsWith('WS') ? 1 : 0);
 }
+
+/**
+ * The semesterKey of the semester running on `date`, using KIT's terms:
+ * summer April–September, winter October–March.
+ */
+export function runningSemesterKey(date: Date): number {
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  if (month >= 10) return year * 10 + 1;
+  if (month >= 4) return year * 10;
+  return (year - 1) * 10 + 1;
+}
