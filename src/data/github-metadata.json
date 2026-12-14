@@ -1,12 +1,12 @@
 {
-  "fetched": "2026-12-07",
+  "fetched": "2026-12-14",
   "users": {
     "dfuchss": {
       "login": "dfuchss",
       "name": "Dominik Fuchß",
       "bio": "$status$ :=💻️ | 🎮️ | 🚴 | 🏸",
-      "followers": 40,
-      "publicRepos": 64,
+      "followers": 41,
+      "publicRepos": 65,
       "htmlUrl": "https://github.com/dfuchss",
       "avatarUrl": "https://avatars.githubusercontent.com/u/22198798?v=4"
     }
@@ -43,7 +43,7 @@
       "license": "GPL-3.0",
       "archived": false,
       "htmlUrl": "https://github.com/dfuchss/mensabot",
-      "pushedAt": "2026-11-30"
+      "pushedAt": "2026-12-13"
     },
     "dfuchss/yarb": {
       "fullName": "dfuchss/yarb",
@@ -65,7 +65,7 @@
       "license": "MIT",
       "archived": false,
       "htmlUrl": "https://github.com/dfuchss/matrix-bot-base",
-      "pushedAt": "2026-12-06"
+      "pushedAt": "2026-12-09"
     },
     "dfuchss/astro-studia": {
       "fullName": "dfuchss/astro-studia",
@@ -87,18 +87,18 @@
       "license": "AGPL-3.0",
       "archived": false,
       "htmlUrl": "https://github.com/dfuchss/tacit",
-      "pushedAt": "2026-11-18"
+      "pushedAt": "2026-12-08"
     },
     "jplag/JPlag": {
       "fullName": "jplag/JPlag",
       "description": "State-of-the-Art Source Code Plagiarism & Collusion Detection. Check for plagiarism in a set of programs.",
-      "stars": 2027,
+      "stars": 2044,
       "forks": 376,
       "language": "Java",
       "license": "GPL-3.0",
       "archived": false,
       "htmlUrl": "https://github.com/jplag/JPlag",
-      "pushedAt": "2026-12-05"
+      "pushedAt": "2026-12-11"
     },
     "ardoco/lissa": {
       "fullName": "ardoco/lissa",
