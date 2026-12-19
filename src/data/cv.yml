@@ -258,6 +258,8 @@ cv:
         details: '[ACM Transactions on Software Engineering and Methodology](https://publons.com/wos-op/review/author/gpByIpFY/); [Expert Systems with Applications (Elsevier)](https://publons.com/wos-op/review/author/47Ti5WX0/)'
       - label: 'Organizing Team'
         details: '[SE 2025](https://se2025.sdq.kastel.kit.edu/)'
+      - label: 'Microsoft Student Ambassador'
+        details: '[Microsoft Learn Student Ambassadors](https://mvp.microsoft.com/studentambassadors); Jul 2024 – Jun 2025'
 
     Research:
       - bullet: 'Natural Language Processing'
