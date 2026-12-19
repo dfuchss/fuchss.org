@@ -1,0 +1,4 @@
+# Web Key Directory (direct method): the key lookups in hu/ are fetched
+# cross-origin by browser-based OpenPGP clients, which the WKD spec requires to
+# be allowed.
+Header set Access-Control-Allow-Origin "*"
