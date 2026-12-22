@@ -101,8 +101,12 @@ const { label, previousLabel, nextLabel, closeLabel } = Astro.props;
         return;
       }
 
-      // The alt text becomes the button's accessible name.
+      // The alt text becomes the button's accessible name; without one it takes
+      // the dialog's, since a button has to have a name.
       screenshot.setAttribute('role', 'button');
+      if (!screenshot.alt) {
+        screenshot.setAttribute('aria-label', lightbox.getAttribute('aria-label') ?? '');
+      }
       screenshot.tabIndex = 0;
       screenshot.classList.add('zoomable');
       const index =
