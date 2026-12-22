@@ -38,6 +38,7 @@ const isRunning =
       <div class="profile-text">
         <p class="kicker">cv</p>
         <h1>Curriculum vitae</h1>
+        <p class="print-name">{cv.name}</p>
         <p class="summary">{cv.summary}</p>
         <ul class="interests">
           {sections.Research.map((research) => (
@@ -331,6 +332,12 @@ const isRunning =
     object-fit: cover;
     border: 1px solid var(--border-strong);
   }
+  /* On screen the navigation says whose CV it is; paper has none. */
+  .print-name {
+    display: none;
+    font-size: var(--fs-h3);
+    font-weight: 600;
+  }
   .summary {
     color: var(--text-muted);
     font-size: var(--fs-lead);
@@ -586,7 +593,8 @@ const isRunning =
     margin: 0.6rem 0 0;
   }
 
-  @media (max-width: 48rem) {
+  /* `screen`: a sheet of paper is this narrow too, but has room for both columns. */
+  @media screen and (max-width: 48rem) {
     .profile {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.5rem;
@@ -634,8 +642,33 @@ const isRunning =
     .more summary {
       display: none;
     }
+    .profile {
+      margin-bottom: 1.75rem;
+    }
+    .block {
+      margin-top: 1.6rem;
+    }
+    .timeline > li,
+    .timeline.compact > li {
+      padding-bottom: 0.8rem;
+    }
+    .rows > li,
+    .course {
+      padding-block: 0.35rem;
+    }
+    .print-name {
+      display: block;
+    }
+    /* A disclosure prints as part of the list above it. */
     .more {
       display: block;
+      margin-top: 0;
+    }
+    .more :is(.timeline, .courses) {
+      margin-top: 0;
+    }
+    .more .course:first-child {
+      border-top: 1px solid var(--border);
     }
     /* Where ::details-content exists, it is what keeps a closed one hidden. */
     .more::details-content {

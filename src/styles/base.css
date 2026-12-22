@@ -324,7 +324,7 @@ a.dated:hover .dated-title {
   font-weight: 500;
   transition: color var(--dur) var(--ease);
 }
-@media (max-width: 48rem) {
+@media screen and (max-width: 48rem) {
   .dated {
     grid-template-columns: minmax(0, 1fr);
   }
