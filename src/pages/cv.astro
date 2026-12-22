@@ -637,6 +637,13 @@ const isRunning =
     .more {
       display: block;
     }
+    /* Where ::details-content exists, it is what keeps a closed one hidden. */
+    .more::details-content {
+      block-size: auto;
+      content-visibility: visible;
+      overflow: visible;
+      transition: none;
+    }
     .more > *:not(summary) {
       display: block !important;
     }
