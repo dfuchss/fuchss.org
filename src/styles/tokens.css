@@ -39,6 +39,10 @@
   --accent-line: rgb(143 179 224 / 40%);
   --accent-dim: rgb(143 179 224 / 9%);
   --warn: #d9a35b;
+  /* Callouts in prose; notes use --accent, warnings --warn. */
+  --tip: #86bf9d;
+  --important: #b0a2dd;
+  --caution: #dc8f99;
   /* Backing for diagrams drawn for a light page. */
   --plate: #fff;
 

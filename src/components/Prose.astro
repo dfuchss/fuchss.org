@@ -109,6 +109,39 @@
     padding: 1rem;
   }
 
+  /* `> [!NOTE]`, built by src/lib/callouts.ts. The colour says how much it
+     matters, and the title says it in words. */
+  .prose .callout {
+    --callout: var(--accent);
+    margin: 1.5rem 0;
+    padding: 0.85rem 1.1rem;
+    border: 1px solid color-mix(in srgb, var(--callout) 30%, transparent);
+    border-left: 3px solid var(--callout);
+    border-radius: var(--radius-s);
+    background: color-mix(in srgb, var(--callout) 7%, transparent);
+  }
+  .prose .callout-tip {
+    --callout: var(--tip);
+  }
+  .prose .callout-important {
+    --callout: var(--important);
+  }
+  .prose .callout-warning {
+    --callout: var(--warn);
+  }
+  .prose .callout-caution {
+    --callout: var(--caution);
+  }
+  .prose .callout-title {
+    margin-bottom: 0.25rem;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--callout);
+  }
+  .prose .callout > :last-child {
+    margin-bottom: 0;
+  }
+
   /* The notes that `[^1]` references collect at the end. Their heading is
      for screen readers only, so the line is what sets them off from the text. */
   .prose .footnotes {
