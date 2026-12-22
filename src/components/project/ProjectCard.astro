@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import { getPage } from '../../lib/pages.ts';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -10,6 +11,7 @@ const { project } = Astro.props;
 // ardoco points at its own site; everything else has a local page.
 const href = project.data.redirect ?? `/projects/${project.id}/`;
 const external = Boolean(project.data.redirect);
+const { data: page } = await getPage('projects');
 ---
 
 <li class="card-li reveal">
@@ -32,8 +34,9 @@ const external = Boolean(project.data.redirect);
       )}
       <h3>{project.data.title}</h3>
       {external && (
-        <span class="ext" aria-label="external link">
-          ↗
+        <span class="ext">
+          <span aria-hidden="true">↗</span>
+          <span class="sr-only">{page.externalLabel}</span>
         </span>
       )}
     </div>

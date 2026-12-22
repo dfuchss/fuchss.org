@@ -5,6 +5,8 @@ description: 'Notes from {name} on research tooling, Matrix bots and the occasio
 lede: 'Occasional notes — mostly release announcements for my Matrix bots and research tooling.'
 counts: '{posts} posts, {featured} of them featured.'
 noPosts: 'No posts with that tag.'
+# Tooltip of the star beside a featured post.
+featuredLabel: 'Featured'
 # Tag pages, /blog/tag/<tag>/. {tag} and {count} are filled in by the template.
 tagTitle: 'Posts tagged {tag}'
 tagDescription: 'Blog posts by {name} tagged {tag}.'

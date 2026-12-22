@@ -40,6 +40,7 @@
   .nav,
   .footer,
   .skip-link,
+  .search,
   button,
   input,
   dialog {
@@ -49,10 +50,9 @@
   .section {
     padding-block: 0 !important;
   }
-  /* Scrolled into view on screen; on paper nothing scrolls. */
+  /* Fades with the scroll position on screen; on paper nothing scrolls. */
   .reveal {
-    opacity: 1 !important;
-    translate: none !important;
+    animation: none !important;
   }
   /* Highlighted code carries inline colours made for a dark block. */
   pre,

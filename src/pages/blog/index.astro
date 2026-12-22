@@ -32,7 +32,6 @@ const featured = posts.filter((post) => post.data.featured);
             class="chip tag-pill"
             href={`/blog/tag/${slugifyTag(tag)}/`}
             data-tag={slugifyTag(tag)}
-            aria-pressed="false"
           >
             {tag} <span>{items.length}</span>
           </a>
@@ -54,7 +53,7 @@ const featured = posts.filter((post) => post.data.featured);
               <span class="ptitle dated-title">
                 {post.data.title}
                 {post.data.featured && (
-                  <span class="star" title="Featured">
+                  <span class="star" title={data.featuredLabel}>
                     ★
                   </span>
                 )}
@@ -81,17 +80,14 @@ const featured = posts.filter((post) => post.data.featured);
     for (const item of posts) {
       const hit = !tag || (item.dataset.tags ?? '').split(' ').includes(tag);
       item.hidden = !hit;
-      if (hit) {
-        visible++;
-        // A post far down the list may never have been scrolled into view, so the
-        // scroll-reveal still has it at opacity 0. Filtering pulls it up: reveal it.
-        if (tag) item.classList.add('is-in');
-      }
+      if (hit) visible++;
     }
     for (const pill of pills) {
       const isActive = pill.dataset.tag === tag;
       pill.classList.toggle('is-on', isActive);
-      pill.setAttribute('aria-pressed', String(isActive));
+      // Still a link, so "current" rather than "pressed".
+      if (isActive) pill.setAttribute('aria-current', 'true');
+      else pill.removeAttribute('aria-current');
     }
     if (empty) empty.hidden = visible !== 0;
     const url = tag ? `/blog/tag/${tag}/` : '/blog/';

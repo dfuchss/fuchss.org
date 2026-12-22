@@ -13,7 +13,7 @@
     "preview": "astro preview",
     "check": "astro check && prettier . --check",
     "format": "prettier . --write",
-    "verify": "node scripts/verify-invariants.mjs",
+    "verify": "node scripts/verify-invariants.mjs && node scripts/check-links.mjs",
     "preview:files": "node scripts/make-preview.mjs",
     "data:citations": "node scripts/update-scholar-citations.mjs",
     "papers:check": "node scripts/update-bib.mjs",

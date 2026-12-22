@@ -3,6 +3,7 @@ import { getCollection, getEntry, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Prose from '../../components/Prose.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import { fill, getPage, need } from '../../lib/pages.ts';
 import { FORGE_ICONS } from '../../lib/icons.ts';
@@ -26,6 +27,15 @@ const category = await getEntry(projectData.category);
 ---
 
 <Base section="projects" title={projectData.title} description={projectData.description}>
+  <Fragment slot="head">
+    <Breadcrumbs
+      trail={[
+        { name: need(page.title, 'projects.title'), path: '/projects/' },
+        { name: projectData.title, path: Astro.url.pathname },
+      ]}
+    />
+  </Fragment>
+
   <article class="wrap narrow section">
     <p class="kicker">
       <a href="/projects/">projects</a> /{' '}

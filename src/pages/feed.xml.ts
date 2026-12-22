@@ -20,6 +20,8 @@ export const GET: APIRoute = async (context) => {
       link: permalink(post.id),
       categories: post.data.tags,
     })),
-    customData: `<language>en</language>`,
+    xmlns: { atom: 'http://www.w3.org/2005/Atom' },
+    // Feed validators ask for the feed to name its own address.
+    customData: `<language>en</language><atom:link href="${new URL('/feed.xml', SITE.url).href}" rel="self" type="application/rss+xml"/>`,
   });
 };

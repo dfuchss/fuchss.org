@@ -1,0 +1,43 @@
+---
+import { SITE } from '../consts.ts';
+import { sections } from '../lib/cv.ts';
+import { socials } from '../lib/data.ts';
+import { portraitImage } from '../lib/portrait.ts';
+import JsonLd from './JsonLd.astro';
+
+const home = new URL('/', SITE.url).href;
+const portrait = await portraitImage();
+
+// Every CV entry without an end date is a position currently held.
+const positions = sections.Experience.filter((job) => !job.end_date);
+
+// The same profiles, and URL patterns, as the chips in SocialRow.astro.
+const profile = (value: string | null, prefix = '') => (value ? `${prefix}${value}` : undefined);
+const sameAs = [
+  profile(socials.orcid_id, 'https://orcid.org/'),
+  profile(socials.scholar_userid, 'https://scholar.google.com/citations?user='),
+  profile(socials.dblp_url),
+  profile(socials.github_username, 'https://github.com/'),
+  profile(socials.codeberg_username, 'https://codeberg.org/'),
+  profile(socials.linkedin_username, 'https://www.linkedin.com/in/'),
+  profile(socials.semanticscholar_id, 'https://www.semanticscholar.org/author/'),
+  profile(socials.researchgate_username, 'https://www.researchgate.net/profile/'),
+  profile(socials.work_url),
+].filter(Boolean);
+---
+
+<JsonLd
+  data={{
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: SITE.title,
+    url: home,
+    image: portrait.url,
+    jobTitle: positions.map((job) => job.position),
+    affiliation: positions.map((job) => ({ '@type': 'Organization', name: job.company })),
+    sameAs,
+  }}
+/>
+<JsonLd
+  data={{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.title, url: home }}
+/>

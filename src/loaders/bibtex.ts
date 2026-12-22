@@ -164,6 +164,8 @@ export function bibtexLoader(opts: { file: string; pdfRoot: string }): Loader {
             str(fields.journal),
             str(fields.abbr),
             str(fields.year),
+            (fields.keywords ?? []).join(' '),
+            unLatex(str(fields.doi)),
           ]
             .filter(Boolean)
             .join(' ')

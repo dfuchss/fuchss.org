@@ -1,4 +1,6 @@
 ---
+import { getPage, need } from '../../lib/pages.ts';
+
 /**
  * Copy-to-clipboard button for a `<pre>` elsewhere on the page.
  *
@@ -9,47 +11,93 @@
  * `btn.textContent = 'Copied'` — which on an icon-only button replaces the SVG
  * with a text node and never puts it back.
  *
+ * The clipboard can be missing (plain http) or refuse; the text is then
+ * selected, so that Ctrl/Cmd+C finishes the job.
+ *
  * Ships `hidden`; the script below reveals it. Without JS there is no dead
  * control, only the `<pre>`, which is selectable anyway.
  */
 interface Props {
   /** id of the `<pre>` whose text is copied. */
   target: string;
-  /** Accessible name, restored after the confirmation. */
+  /** Accessible name, or the visible text with `withText`. */
   label?: string;
+  /** A labelled chip in the flow instead of the icon in the block's corner. */
+  withText?: boolean;
 }
-const { target, label = 'Copy BibTeX' } = Astro.props;
+const { data: copy } = await getPage('site/publication');
+const {
+  target,
+  label = need(copy.copyBibtex, 'publication.copyBibtex'),
+  withText = false,
+} = Astro.props;
 ---
 
-<button class="chip copy" type="button" data-copy={target} aria-label={label} title={label} hidden>
-  <svg class="i-copy" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-    <rect x="5.5" y="5.5" width="8" height="9" rx="1.5"></rect>
-    <path d="M10.5 3.5h-7a1.5 1.5 0 0 0-1.5 1.5v7"></path>
-  </svg>
-  <svg class="i-done" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-    <path d="M3 8.5l3.2 3.2L13 5"></path>
-  </svg>
+<button
+  class:list={['chip', { copy: !withText }]}
+  type="button"
+  data-copy={target}
+  data-copied={need(copy.copied, 'publication.copied')}
+  data-copy-manually={need(copy.copyManually, 'publication.copyManually')}
+  aria-label={withText ? undefined : label}
+  title={withText ? undefined : label}
+  hidden
+>
+  {withText ? (
+    label
+  ) : (
+    <>
+      <svg class="i-copy" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+        <rect x="5.5" y="5.5" width="8" height="9" rx="1.5" />
+        <path d="M10.5 3.5h-7a1.5 1.5 0 0 0-1.5 1.5v7" />
+      </svg>
+      <svg class="i-done" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+        <path d="M3 8.5l3.2 3.2L13 5" />
+      </svg>
+    </>
+  )}
 </button>
 
 <script>
-  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+  const buttons = document.querySelectorAll<HTMLButtonElement>('button[data-copy]');
+
+  // One live region for all buttons, in the document before it is first filled:
+  // a swapped icon or accessible name is not announced on its own.
+  const status = document.createElement('p');
+  status.className = 'sr-only';
+  status.setAttribute('role', 'status');
+  if (buttons.length > 0) document.body.append(status);
+
+  for (const button of buttons) {
     button.hidden = false;
+    const iconOnly = button.classList.contains('copy');
     // Read once, at bind time: a second click inside the confirmation window
     // would otherwise capture "Copied" as the name to restore.
-    const label = button.getAttribute('aria-label') ?? 'Copy';
+    const label = (iconOnly ? button.getAttribute('aria-label') : button.textContent) ?? '';
+    const setLabel = (text: string) => {
+      if (iconOnly) button.setAttribute('aria-label', text);
+      else button.textContent = text;
+    };
     let restore: ReturnType<typeof setTimeout>;
     button.addEventListener('click', async () => {
       const source = document.getElementById(button.dataset.copy!);
       if (!source?.textContent) return;
-      await navigator.clipboard.writeText(source.textContent);
-      // Icon-only, so the confirmation is a swapped icon plus the accessible
-      // name. There is no text node to replace.
+      status.textContent = '';
+      try {
+        await navigator.clipboard.writeText(source.textContent);
+      } catch {
+        window.getSelection()?.selectAllChildren(source);
+        status.textContent = button.dataset.copyManually!;
+        return;
+      }
+      const copied = button.dataset.copied!;
+      status.textContent = copied;
       button.classList.add('is-copied');
-      button.setAttribute('aria-label', 'Copied');
+      setLabel(copied);
       clearTimeout(restore);
       restore = setTimeout(() => {
         button.classList.remove('is-copied');
-        button.setAttribute('aria-label', label);
+        setLabel(label);
       }, 1200);
     });
   }

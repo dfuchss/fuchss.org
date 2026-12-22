@@ -9,6 +9,7 @@ import { byNewest } from '../lib/publications.ts';
 import { getPage, fill, need } from '../lib/pages.ts';
 
 const { data: page } = await getPage('publications');
+const { data: copy } = await getPage('site/publication');
 
 const publications = await getCollection('publications');
 
@@ -62,7 +63,7 @@ const metrics = need(page.metrics, 'publications.metrics').map((metric, index) =
             <span class="metric-label">
               <ScholarMark />
               {metric.label}
-              <span class="sr-only"> (Google Scholar)</span>
+              <span class="sr-only"> {copy.scholarSource}</span>
             </span>
             <span class="metric-value">{metric.value}</span>
             <span class="metric-sub">{metric.sub}</span>
@@ -73,22 +74,29 @@ const metrics = need(page.metrics, 'publications.metrics').map((metric, index) =
 
     <div class="search">
       <label class="sr-only" for="pubsearch">
-        Filter publications
+        {need(page.filterLabel, 'publications.filterLabel')}
       </label>
       <input
         id="pubsearch"
         type="search"
-        placeholder="filter by title, author, venue or year…"
+        placeholder={need(page.filterPlaceholder, 'publications.filterPlaceholder')}
         autocomplete="off"
         hidden
       />
-      <p class="no-results" hidden>
-        {page.noResults}
-      </p>
+      <a class="bib-all" href="/publications.bib" download>
+        {need(page.downloadAll, 'publications.downloadAll')}
+      </a>
     </div>
+    {/* Present and empty from the start, so that screen readers announce changes. */}
+    <p
+      class="search-status"
+      role="status"
+      data-count={need(page.resultCount, 'publications.resultCount')}
+      data-none={need(page.noResults, 'publications.noResults')}
+    ></p>
 
     {years.map((year) => (
-      <section class="year" data-year={year}>
+      <section class="year">
         <h2 class="year-head">{year}</h2>
         <ol class="entries">
           {byYear.get(year)!.map((publication) => (
@@ -105,44 +113,66 @@ const metrics = need(page.metrics, 'publications.metrics').map((metric, index) =
   // there is never a dead control when JS is unavailable. (The copy buttons
   // make the same bargain, from CopyButton.astro.)
   const input = document.querySelector<HTMLInputElement>('#pubsearch');
-  const noResults = document.querySelector<HTMLElement>('.no-results');
+  const status = document.querySelector<HTMLElement>('.search-status');
   const entries = Array.from(document.querySelectorAll<HTMLElement>('.entry'));
   const yearBlocks = Array.from(document.querySelectorAll<HTMLElement>('.year'));
 
-  if (input) {
+  // "Kuhn" has to find "Kühn": drop case and diacritics on both sides.
+  const fold = (text: string) =>
+    text
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .replaceAll('ß', 'ss')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  if (input && status) {
     input.hidden = false;
 
-    const search = new Map(
-      entries.map((entry) => [entry, (entry.textContent ?? '').toLowerCase().replace(/\s+/g, ' ')]),
+    // What the entry shows, plus what it leaves out (see PubEntry).
+    const haystacks = new Map(
+      entries.map((entry) => [
+        entry,
+        fold(`${entry.dataset.search ?? ''} ${entry.textContent ?? ''}`),
+      ]),
     );
 
     const apply = (rawQuery: string) => {
-      const query = rawQuery.trim().toLowerCase();
+      const terms = fold(rawQuery).split(' ').filter(Boolean);
       let visible = 0;
       for (const entry of entries) {
-        const hit = query === '' || (search.get(entry) ?? '').includes(query);
+        const hit = terms.every((term) => haystacks.get(entry)!.includes(term));
         entry.hidden = !hit;
-        if (hit) {
-          visible++;
-          // A match may sit far below the fold and never have been scrolled
-          // into view, so the scroll-reveal still has it at opacity 0. Filtering
-          // pulls it up to the top of the list, so reveal it now.
-          if (query !== '') entry.classList.add('is-in');
-        }
+        if (hit) visible++;
       }
       // Hide a year heading once every entry under it is filtered out.
       for (const block of yearBlocks) {
         block.hidden = !block.querySelector('.entry:not([hidden])');
       }
-      if (noResults) noResults.hidden = visible !== 0;
+
+      if (terms.length === 0) status.textContent = '';
+      else if (visible === 0) status.textContent = status.dataset.none!;
+      else {
+        status.textContent = status.dataset
+          .count!.replace('{shown}', String(visible))
+          .replace('{total}', String(entries.length));
+      }
     };
 
     input.addEventListener('input', () => apply(input.value));
+    // The browser may restore the typed text when navigating back.
+    if (input.value) apply(input.value);
 
     // Deep links like /publications/#lissa pre-fill the filter, matching the
     // behaviour of the old bib_search widget.
     const fromHash = () => {
-      const hash = decodeURIComponent(location.hash.replace(/^#/, ''));
+      let hash = location.hash.slice(1);
+      try {
+        hash = decodeURIComponent(hash);
+      } catch {
+        // A stray "%" is not an escape; search for it as typed.
+      }
       if (hash && !document.getElementById(hash)) {
         input.value = hash;
         apply(hash);
@@ -200,11 +230,15 @@ const metrics = need(page.metrics, 'publications.metrics').map((metric, index) =
   }
 
   .search {
-    margin: 0 0 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
   }
   .search input {
+    flex: 0 1 28rem;
+    min-width: 0;
     width: 100%;
-    max-width: 28rem;
     min-height: var(--tap);
     padding: 0.55rem 0.85rem;
     font: inherit;
@@ -221,9 +255,49 @@ const metrics = need(page.metrics, 'publications.metrics').map((metric, index) =
     border-color: var(--accent);
     outline-offset: 0;
   }
-  .no-results {
-    color: var(--text-faint);
+  .bib-all {
+    font-size: var(--fs-small);
+  }
+  .search-status {
     margin: 0.75rem 0 0;
+    font-size: var(--fs-small);
+    color: var(--text-faint);
+  }
+  .search-status:empty {
+    margin: 0;
+  }
+
+  /* Phones: three across, so that papers are on the first screen. The sub lines
+     and marks give way, but screen readers still get them. */
+  @media (max-width: 30rem) {
+    .metrics {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin-block: 1.25rem;
+    }
+    .metric {
+      position: relative;
+      align-content: space-between;
+      padding: 0.6rem;
+    }
+    .metric-label {
+      font-size: var(--fs-xs);
+      line-height: 1.35;
+    }
+    .metric-label :global(svg) {
+      display: none;
+    }
+    .metric-value {
+      font-size: var(--fs-h3);
+    }
+    .metric-sub {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   .year {

@@ -3,18 +3,17 @@ import Base from '../layouts/Base.astro';
 import { SITE } from '../consts.ts';
 import { getPage } from '../lib/pages.ts';
 
-const { data } = await getPage('404');
+const { data, Content } = await getPage('404');
 const host = new URL(SITE.url).host;
 ---
 
-<Base title="Page not found" description={`That page does not exist on ${host}.`}>
+<Base title="Page not found" description={`That page does not exist on ${host}.`} noindex>
   <section class="wrap section center">
     <p class="kicker">cat $REQUEST_URI</p>
     <h1>404</h1>
-    <p class="msg">
-      No such file or directory. The page you were looking for is not here — it may have moved when
-      this site was rebuilt.
-    </p>
+    <div class="msg">
+      <Content />
+    </div>
     <ul class="options">
       {(data.links ?? []).map((link) => (
         <li>

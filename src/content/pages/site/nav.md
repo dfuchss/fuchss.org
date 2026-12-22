@@ -10,4 +10,6 @@ links:
   - { label: 'cv', href: '/cv/', section: 'cv' }
 # Accessible name of the menu button that replaces the links on narrow screens.
 menuLabel: 'Menu'
+# Accessible name of the link list itself.
+navLabel: 'Main'
 ---

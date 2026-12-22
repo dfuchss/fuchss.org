@@ -2,6 +2,9 @@
 import { render } from 'astro:content';
 import Base from '../../../../../layouts/Base.astro';
 import Prose from '../../../../../components/Prose.astro';
+import Breadcrumbs from '../../../../../components/Breadcrumbs.astro';
+import JsonLd from '../../../../../components/JsonLd.astro';
+import { SITE } from '../../../../../consts.ts';
 import Lightbox from '../../../../../components/Lightbox.astro';
 import {
   publishedPosts,
@@ -26,9 +29,38 @@ const allPosts = await publishedPosts();
 const index = allPosts.findIndex((candidate) => candidate.id === post.id);
 const newer = index > 0 ? allPosts[index - 1] : undefined;
 const older = index < allPosts.length - 1 ? allPosts[index + 1] : undefined;
+
+const url = new URL(Astro.url.pathname, SITE.url).href;
+const blogPosting = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: postData.title,
+  description: postData.description,
+  datePublished: postData.date.toISOString().slice(0, 10),
+  url,
+  mainEntityOfPage: url,
+  keywords: postData.tags.length > 0 ? postData.tags : undefined,
+  author: { '@type': 'Person', name: SITE.title, url: new URL('/', SITE.url).href },
+};
 ---
 
-<Base section="blog" title={postData.title} description={postData.description}>
+<Base
+  section="blog"
+  type="article"
+  published={postData.date}
+  title={postData.title}
+  description={postData.description}
+>
+  <Fragment slot="head">
+    <JsonLd data={blogPosting} />
+    <Breadcrumbs
+      trail={[
+        { name: need(blog.title, 'blog.title'), path: '/blog/' },
+        { name: postData.title, path: Astro.url.pathname },
+      ]}
+    />
+  </Fragment>
+
   <article class="wrap narrow section">
     <p class="kicker">
       <a href="/blog/">blog</a>

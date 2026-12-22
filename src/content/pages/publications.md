@@ -9,4 +9,9 @@ metrics:
   - { label: 'h-index', sub: 'Papers with ≥ h citations' }
   - { label: 'i10-index', sub: 'Papers with ≥ 10 citations' }
 noResults: 'No publications match that filter.'
+# The filter above the list. {shown} and {total} are filled in as one types.
+filterLabel: 'Filter publications'
+filterPlaceholder: 'filter by title, author, venue or year…'
+resultCount: '{shown} of {total} publications'
+downloadAll: 'download all as BibTeX'
 ---

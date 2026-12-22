@@ -198,13 +198,14 @@ th {
   color: var(--accent);
   margin: 0 0 0.75rem;
 }
+/* Underlined at rest: colour alone does not tell a breadcrumb link apart. */
 .kicker a {
   color: var(--text-faint);
-  text-decoration: none;
+  text-decoration-color: var(--border-strong);
 }
 .kicker a:hover {
   color: var(--accent-strong);
-  text-decoration: underline;
+  text-decoration-color: currentColor;
 }
 
 .mono {
@@ -338,11 +339,16 @@ a.dated:hover .dated-title {
   white-space: nowrap;
 }
 .title-icon {
+  /* Pads the glyph to a 24px target (WCAG 2.2); the matching negative margins
+     leave line height and spacing as they were. */
+  --target-pad: 0.225rem;
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
-  margin-inline-start: 0.45em;
+  padding: var(--target-pad);
+  margin: calc(-1 * var(--target-pad));
+  margin-inline-start: calc(0.45em - var(--target-pad));
   vertical-align: -0.1em;
   color: var(--text-faint);
   text-decoration: none;
@@ -381,36 +387,61 @@ button.title-icon:hover {
   .title-icon::after {
     content: '';
     position: absolute;
-    inset: -0.75rem -0.3rem;
+    inset: calc(var(--target-pad) - 0.75rem) calc(var(--target-pad) - 0.3rem);
   }
 }
 
 /* ---------- scroll reveal ---------- */
-.reveal {
-  opacity: 0;
-  translate: 0 10px;
-  transition:
-    opacity 500ms var(--ease),
-    translate 500ms var(--ease);
+
+/* Tied to the scroll position, so there is no hidden state to get stuck in and
+   no script. It starts dimmed, not invisible: a box peeking into the first
+   screen rests near the start of its range and has to stay readable. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      /* Longhands: the minifier folds a timeline into the `animation`
+         shorthand, which browsers then reject as a whole. */
+      animation-name: reveal;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 4rem;
+    }
+  }
 }
-.reveal.is-in {
-  opacity: 1;
-  translate: 0 0;
+@keyframes reveal {
+  from {
+    opacity: 0.7;
+    translate: 0 10px;
+  }
 }
-/* Without JS nothing would ever get .is-in, so reveal must be a no-op there. */
-html:not(.js) .reveal {
-  opacity: 1;
-  translate: 0 0;
+
+/* ---------- page transitions ---------- */
+
+/* A short cross-fade between pages of this site; the bar stays where it is. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  .nav {
+    view-transition-name: site-nav;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 180ms;
+  }
+  ::view-transition-old(site-nav) {
+    display: none;
+  }
+  ::view-transition-new(site-nav) {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .reveal {
-    opacity: 1;
-    translate: 0 0;
-    transition: none;
   }
   *,
   *::before,

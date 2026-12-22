@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { SITE } from '../../consts.ts';
 import { fullName } from '../../lib/authors.ts';
+import JsonLd from '../JsonLd.astro';
 
 interface Props {
   publication: CollectionEntry<'publications'>;
@@ -16,10 +17,14 @@ const paper = publication.data;
  * are free and worth real citations.
  */
 const pdfAbs = paper.pdfUrl ? new URL(paper.pdfUrl, SITE.url).href : undefined;
-const container = paper.booktitle ?? paper.journal;
-const date = paper.month
-  ? `${paper.year}/${String(paper.month).padStart(2, '0')}`
-  : String(paper.year);
+const pageUrl = new URL(Astro.url.pathname, SITE.url).href;
+// A journal article is not a conference paper: Scholar wants exactly one of the two.
+const conference = paper.journal ? undefined : paper.booktitle;
+const month = paper.month ? String(paper.month).padStart(2, '0') : undefined;
+const date = month ? `${paper.year}/${month}` : String(paper.year);
+// The collection has no language field; the BibTeX states it where it matters.
+const statedLanguage = /^\s*language\s*=\s*\{([^}]*)\}/im.exec(paper.bibtex)?.[1].toLowerCase();
+const language = statedLanguage && /german|^de/.test(statedLanguage) ? 'de' : 'en';
 /*
  * Page ranges reach us as "44–55": the parser has already turned the BibTeX
  * `--` into an en dash. Split on any of the three dashes it might use so a
@@ -34,28 +39,38 @@ const [firstPage, lastPage] = (paper.pages ?? '').split(DASHES);
   <meta name="citation_author" content={`${author.last}, ${author.first}`} />
 ))}
 <meta name="citation_publication_date" content={date} />
-{container && <meta name="citation_conference_title" content={container} />}
+{conference && <meta name="citation_conference_title" content={conference} />}
 {paper.journal && <meta name="citation_journal_title" content={paper.journal} />}
 {paper.publisher && <meta name="citation_publisher" content={paper.publisher} />}
 {paper.doi && <meta name="citation_doi" content={paper.doi} />}
 {paper.volume && <meta name="citation_volume" content={paper.volume} />}
+{paper.journal && paper.number && <meta name="citation_issue" content={paper.number} />}
 {firstPage && <meta name="citation_firstpage" content={firstPage} />}
 {lastPage && <meta name="citation_lastpage" content={lastPage} />}
 {pdfAbs && <meta name="citation_pdf_url" content={pdfAbs} />}
 
-<script
-  is:inline
-  type="application/ld+json"
-  set:html={JSON.stringify({
+<meta name="citation_language" content={language} />
+<meta name="citation_abstract_html_url" content={pageUrl} />
+
+<JsonLd
+  data={{
     '@context': 'https://schema.org',
     '@type': 'ScholarlyArticle',
     headline: paper.title,
     name: paper.title,
     author: paper.authors.map((author) => ({ '@type': 'Person', name: fullName(author) })),
-    datePublished: String(paper.year),
-    isPartOf: container ? { '@type': 'PublicationEvent', name: container } : undefined,
+    datePublished: month ? `${paper.year}-${month}` : String(paper.year),
+    inLanguage: language,
+    isPartOf: paper.journal
+      ? { '@type': 'Periodical', name: paper.journal }
+      : conference
+        ? { '@type': 'PublicationEvent', name: conference }
+        : undefined,
     publisher: paper.publisher ? { '@type': 'Organization', name: paper.publisher } : undefined,
     identifier: paper.doi ? `https://doi.org/${paper.doi}` : undefined,
-    url: pdfAbs,
-  })}
+    url: pageUrl,
+    encoding: pdfAbs
+      ? { '@type': 'MediaObject', contentUrl: pdfAbs, encodingFormat: 'application/pdf' }
+      : undefined,
+  }}
 />

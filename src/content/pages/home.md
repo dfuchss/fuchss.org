@@ -20,6 +20,11 @@ contact:
   intro: 'Happy to talk about traceability, consistency checking, or LLMs in software engineering.'
   pgpNote: 'for anything sensitive'
   officeNote: 'KASTEL, Modelling for Continuous Software Engineering'
+  labels:
+    email: 'email'
+    matrix: 'matrix'
+    pgp: 'pgp'
+    office: 'office'
 ---
 
 I work on using informal artifacts — documentation, requirements, plain prose — for automatic **traceability link recovery** and **consistency checking**. Lately that means putting large language models and retrieval-augmented generation to work on traceability tasks.

@@ -14,7 +14,7 @@ npm run dev        # http://localhost:4321, hot reload
 npm run build      # → dist/
 npm run preview    # serves dist/ the way the web server does
 npm run check      # astro check + prettier --check
-npm run verify     # byte-identity invariants (PDFs + Matrix client discovery)
+npm run verify     # byte-identity invariants (PDFs + Matrix client discovery), internal links
 ```
 
 ## Layout
@@ -25,7 +25,7 @@ src/
   loaders/bibtex.ts     papers.bib → typed publications collection
   data/                 papers.bib, cv.yml, citations.yml, venues.yml, authors.yml,
                         repositories.yml, socials.yml, github-metadata.json, …
-  content/              projects/ (10), conferences/ (4), posts/
+  content/              pages/ (all page text), projects/, conferences/, posts/
   components/ layouts/ pages/ styles/
 public/                 copied verbatim — the stable URL surface
   assets/pdf/           35 publication PDFs; these URLs are permanent

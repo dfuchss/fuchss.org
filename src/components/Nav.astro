@@ -11,6 +11,14 @@ const { section } = Astro.props;
 const { data } = await getPage('site/nav');
 const NAV = data.links ?? [];
 const menuLabel = need(data.menuLabel, 'nav.menuLabel');
+const navLabel = need(data.navLabel, 'nav.navLabel');
+
+// "page" is only true of the link to this very URL; below it, the section is
+// merely the current one.
+const current = (item: (typeof NAV)[number]) => {
+  if (item.href === Astro.url.pathname) return 'page';
+  return section && item.section === section ? 'true' : undefined;
+};
 const { data: site } = await getPage('site/site');
 const brand = need(site.brand, 'site.brand');
 ---
@@ -33,11 +41,11 @@ const brand = need(site.brand, 'site.brand');
         <path class="cross" d="M6 6l12 12M18 6L6 18"></path>
       </svg>
     </button>
-    <nav aria-label="Main">
+    <nav aria-label={navLabel}>
       <ul id="nav-links">
         {NAV.map((item) => (
           <li>
-            <a href={item.href} aria-current={item.section === section ? 'page' : undefined}>
+            <a href={item.href} aria-current={current(item)}>
               {item.label}
             </a>
           </li>
@@ -69,6 +77,12 @@ const brand = need(site.brand, 'site.brand');
         setOpen(false);
         toggle.focus();
       }
+    });
+    // Tabbing past the last link must not leave the panel covering the page. No
+    // relatedTarget means a tap on nothing focusable, which the click below sees.
+    header.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Node | null;
+      if (next && !header.contains(next)) setOpen(false);
     });
     // A click anywhere outside the bar closes the panel too.
     document.addEventListener('click', (event) => {
@@ -138,7 +152,7 @@ const brand = need(site.brand, 'site.brand');
   nav a:hover {
     color: var(--text);
   }
-  nav a[aria-current='page'] {
+  nav a[aria-current] {
     color: var(--text);
     box-shadow: inset 0 -2px 0 var(--accent);
   }
@@ -222,7 +236,7 @@ const brand = need(site.brand, 'site.brand');
     :global(html.js) nav a:hover {
       background: var(--bg-1);
     }
-    :global(html.js) nav a[aria-current='page'] {
+    :global(html.js) nav a[aria-current] {
       border-left-color: var(--accent);
       background: var(--bg-1);
     }

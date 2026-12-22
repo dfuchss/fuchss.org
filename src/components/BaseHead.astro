@@ -1,31 +1,50 @@
 ---
 import { SITE } from '../consts.ts';
 import { getPage, fill } from '../lib/pages.ts';
+import { portraitImage } from '../lib/portrait.ts';
 
 interface Props {
   title?: string;
   description?: string;
+  type?: 'website' | 'article';
+  published?: Date;
+  /** For pages that are no destination of their own, such as the 404. */
+  noindex?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, type = 'website', published, noindex = false } = Astro.props;
 
 const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 const { data: site } = await getPage('site/site');
 // Descriptions may say {name}; it is filled from cv.yml here, for every page.
 const desc = fill(description ?? site.description!, { name: SITE.title });
-const canonical = new URL(Astro.url.pathname, SITE.url).href;
+// The 404 is served under whatever URL was asked for, so it has no address to claim.
+const canonical = noindex ? undefined : new URL(Astro.url.pathname, SITE.url).href;
+const portrait = await portraitImage();
 ---
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{pageTitle}</title>
 <meta name="description" content={desc} />
-<link rel="canonical" href={canonical} />
+{canonical && <link rel="canonical" href={canonical} />}
+{noindex && <meta name="robots" content="noindex" />}
+<meta name="theme-color" content="#0c0d10" />
 
-<meta property="og:type" content="website" />
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={SITE.title} />
+<meta property="og:locale" content="en_US" />
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={desc} />
-<meta property="og:url" content={canonical} />
+{canonical && <meta property="og:url" content={canonical} />}
+<meta property="og:image" content={portrait.url} />
+<meta property="og:image:width" content={String(portrait.width)} />
+<meta property="og:image:height" content={String(portrait.height)} />
+<meta property="og:image:alt" content={SITE.title} />
 <meta name="twitter:card" content="summary" />
+<meta name="twitter:image" content={portrait.url} />
+{published && (
+  <meta property="article:published_time" content={published.toISOString().slice(0, 10)} />
+)}
 
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />

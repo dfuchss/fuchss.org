@@ -58,13 +58,6 @@ const raw = cvRawParsed as Raw;
 export const cv = raw.cv;
 export const sections = raw.cv.sections;
 
-/**
- * The Experience entry with no end date — the job currently held. The home
- * page links its `url` as the office page rather than repeating the address,
- * which is already in `cv.yml`.
- */
-export const currentPosition = raw.cv.sections.Experience.find((job) => !job.end_date);
-
 /** "2020-12-01" → "Dec 2020"; a bare "2020" stays "2020". */
 export function formatDate(value?: string | number): string {
   if (value == null) return '';

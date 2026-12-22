@@ -44,7 +44,12 @@ export const GET: APIRoute = async () => {
   }
 
   const posts = await publishedPosts();
-  for (const post of posts) paths.add(permalink(post.id));
+  // Only posts carry a date of their own; a guessed <lastmod> is worse than none.
+  const lastModified = new Map<string, string>();
+  for (const post of posts) {
+    paths.add(permalink(post.id));
+    lastModified.set(permalink(post.id), post.data.date.toISOString().slice(0, 10));
+  }
   for (const [tag] of groupByTag(posts)) paths.add(`/blog/tag/${slugifyTag(tag)}/`);
 
   // The PDFs: list every file actually present under public/assets/pdf.
@@ -58,7 +63,11 @@ export const GET: APIRoute = async () => {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${[...paths]
   .sort()
-  .map((path) => `  <url><loc>${new URL(path, SITE.url).href}</loc></url>`)
+  .map((path) => {
+    const date = lastModified.get(path);
+    const lastmod = date ? `<lastmod>${date}</lastmod>` : '';
+    return `  <url><loc>${new URL(path, SITE.url).href}</loc>${lastmod}</url>`;
+  })
   .join('\n')}
 </urlset>
 `;

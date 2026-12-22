@@ -1,0 +1,22 @@
+---
+import { SITE } from '../consts.ts';
+import JsonLd from './JsonLd.astro';
+
+interface Props {
+  trail: { name: string; path: string }[];
+}
+const { trail } = Astro.props;
+---
+
+<JsonLd
+  data={{
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: trail.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: new URL(crumb.path, SITE.url).href,
+    })),
+  }}
+/>

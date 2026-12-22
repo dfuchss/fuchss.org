@@ -112,7 +112,8 @@ const pages = defineCollection({
     brandPrompt: z.string().optional(),
     // site-wide: nav.md, footer.md and 404.md share a list of links
     links: z.array(link).optional(),
-    // site/nav: accessible name of the mobile menu button
+    // site/nav: accessible names of the link list and the mobile menu button
+    navLabel: z.string().optional(),
     menuLabel: z.string().optional(),
     // home
     statLabels: z
@@ -130,7 +131,17 @@ const pages = defineCollection({
     staffLink: z.string().optional(),
     papersIntro: z.string().optional(),
     contact: z
-      .object({ intro: z.string(), pgpNote: z.string(), officeNote: z.string() })
+      .object({
+        intro: z.string(),
+        pgpNote: z.string(),
+        officeNote: z.string(),
+        labels: z.object({
+          email: z.string(),
+          matrix: z.string(),
+          pgp: z.string(),
+          office: z.string(),
+        }),
+      })
       .optional(),
     // projects, blog, publications (ledes may hold {placeholders})
     lede: z.string().optional(),
@@ -147,6 +158,9 @@ const pages = defineCollection({
     imageCloseLabel: z.string().optional(),
     counts: z.string().optional(),
     noPosts: z.string().optional(),
+    featuredLabel: z.string().optional(),
+    // projects: announced after a card that leads to another site
+    externalLabel: z.string().optional(),
     tagTitle: z.string().optional(),
     tagDescription: z.string().optional(),
     feedTitle: z.string().optional(),
@@ -156,6 +170,16 @@ const pages = defineCollection({
     newer: z.string().optional(),
     metrics: z.array(z.object({ label: z.string(), sub: z.string() })).optional(),
     noResults: z.string().optional(),
+    filterLabel: z.string().optional(),
+    filterPlaceholder: z.string().optional(),
+    // {shown} and {total} are filled in by the filter script
+    resultCount: z.string().optional(),
+    downloadAll: z.string().optional(),
+    // pgp-key
+    fingerprintLabel: z.string().optional(),
+    downloadLabel: z.string().optional(),
+    copyKeyLabel: z.string().optional(),
+    keyRegionLabel: z.string().optional(),
     // repositories
     capturedNote: z.string().optional(),
     replicationIntro: z.string().optional(),
@@ -173,6 +197,13 @@ const pages = defineCollection({
     bibtex: z.string().optional(),
     moreAuthors: z.string().optional(),
     citations: plural.optional(),
+    citationsTitle: z.string().optional(),
+    citationsSource: z.string().optional(),
+    scholarSource: z.string().optional(),
+    bibtexRegion: z.string().optional(),
+    copyBibtex: z.string().optional(),
+    copied: z.string().optional(),
+    copyManually: z.string().optional(),
     publishedAt: z.string().optional(),
     toBePublishedAt: z.string().optional(),
     fallbackDescription: z.string().optional(),

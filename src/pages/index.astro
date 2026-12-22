@@ -2,14 +2,15 @@
 import { getCollection, getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import HomeJsonLd from '../components/HomeJsonLd.astro';
 import PubEntry from '../components/pub/PubEntry.astro';
 import SocialRow from '../components/SocialRow.astro';
 import me from '../assets/me.jpg';
 import { scholarMetrics, formatCount, formatUpdatedShort } from '../lib/citations.ts';
 import { publishedPosts, permalink, formatPostDate } from '../lib/blog.ts';
-import { repositories } from '../lib/data.ts';
+import { repositories, socials } from '../lib/data.ts';
 import { getPage, fill, need } from '../lib/pages.ts';
-import { cv, currentPosition, sections } from '../lib/cv.ts';
+import { cv, sections } from '../lib/cv.ts';
 import { keyId } from '../lib/pgp.ts';
 import Email from '../components/Email.astro';
 import ScholarMark from '../components/ScholarMark.astro';
@@ -17,6 +18,7 @@ import ScholarMark from '../components/ScholarMark.astro';
 const { data: page, Content } = await getPage('home');
 const { Content: Role } = await getPage('home/role');
 const { Content: Involvement } = await getPage('home/involvement');
+const { data: publicationCopy } = await getPage('site/publication');
 const publications = await getCollection('publications');
 
 const metrics = scholarMetrics();
@@ -38,6 +40,7 @@ const interests = sections.Research.map((research) => research.bullet);
 const { papersIntro, contact } = page;
 const labels = need(page.statLabels, 'home.statLabels');
 const more = need(page.moreLinks, 'home.moreLinks');
+const contactLabels = need(contact?.labels, 'home.contact.labels');
 
 /** `note` dates a figure that came from somewhere else and goes stale. */
 const scholar = fill(need(page.statNote, 'home.statNote'), {
@@ -71,6 +74,10 @@ const stats: {
 ---
 
 <Base section="home">
+  <Fragment slot="head">
+    <HomeJsonLd />
+  </Fragment>
+
   <!-- hero -->
   <section class="wrap hero">
     <div class="hero-grid">
@@ -99,7 +106,7 @@ const stats: {
             <span class="stat-label">
               {stat.scholar && <ScholarMark />}
               {stat.label}
-              {stat.scholar && <span class="sr-only"> (Google Scholar)</span>}
+              {stat.scholar && <span class="sr-only"> {publicationCopy.scholarSource}</span>}
               {stat.note && <span class="stat-note">{stat.note}</span>}
             </span>
           </a>
@@ -175,13 +182,13 @@ const stats: {
     <p class="blurb">{contact?.intro}</p>
     <dl class="contact">
       <div class="dated">
-        <dt class="dated-label">email</dt>
+        <dt class="dated-label">{contactLabels.email}</dt>
         <dd>
           <Email address={cv.email} />
         </dd>
       </div>
       <div class="dated">
-        <dt class="dated-label">matrix</dt>
+        <dt class="dated-label">{contactLabels.matrix}</dt>
         <dd>
           <a href={`https://matrix.to/#/${cv.matrix}`} rel="noopener">
             {cv.matrix}
@@ -189,17 +196,17 @@ const stats: {
         </dd>
       </div>
       <div class="dated">
-        <dt class="dated-label">pgp</dt>
+        <dt class="dated-label">{contactLabels.pgp}</dt>
         <dd>
           <a href="/pgp-key/">{keyId}</a>
           <span class="muted"> — {contact?.pgpNote}</span>
         </dd>
       </div>
-      {currentPosition?.url && (
+      {socials.work_url && (
         <div class="dated">
-          <dt class="dated-label">office</dt>
+          <dt class="dated-label">{contactLabels.office}</dt>
           <dd>
-            <a href={currentPosition.url} rel="noopener">
+            <a href={socials.work_url} rel="noopener">
               {page.staffLink}
             </a>
             <span class="muted"> — {contact?.officeNote}</span>
@@ -308,6 +315,18 @@ const stats: {
   .stat-note {
     margin-left: 0.35em;
     color: var(--text-faint);
+  }
+
+  /* Phones: two by two rather than a tall stack. */
+  @media (max-width: 30rem) {
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* Label and date are one unbreakable run; give the date its own line. */
+    .stat-note {
+      display: block;
+      margin-left: 0;
+    }
   }
 
   .interests {

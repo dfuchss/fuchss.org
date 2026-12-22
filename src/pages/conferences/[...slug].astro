@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Prose from '../../components/Prose.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import DoiMark from '../../components/DoiMark.astro';
 import PdfMark from '../../components/PdfMark.astro';
 import ScholarMark from '../../components/ScholarMark.astro';
@@ -28,6 +29,7 @@ const authors = await Promise.all(paper.authors.map((authorRef) => getEntry(auth
 // Labels and fixed phrases live in src/content/pages/site/publication.md.
 const { data: copy } = await getPage('site/publication');
 const LINK_LABELS = copy.linkLabels ?? {};
+const { data: publicationsPage } = await getPage('publications');
 
 /*
  * Pull the diagram's intrinsic size out of its viewBox so the <img> carries
@@ -59,9 +61,15 @@ const description =
   });
 ---
 
-<Base section="conferences" title={paper.title} description={description}>
+<Base section="publications" type="article" title={paper.title} description={description}>
   <Fragment slot="head">
     <ScholarMeta publication={publication} />
+    <Breadcrumbs
+      trail={[
+        { name: need(publicationsPage.title, 'publications.title'), path: '/publications/' },
+        { name: paper.title, path: Astro.url.pathname },
+      ]}
+    />
   </Fragment>
 
   <article class="wrap narrow section">
@@ -243,7 +251,13 @@ const description =
       <h2>Cite this paper</h2>
       <div class="bib-body">
         <CopyButton target={bibId} />
-        <pre id={bibId}>{publication.data.bibtex}</pre>
+        {/* Long lines scroll sideways, so keyboard users need to be able to focus it. */}
+        <pre
+          id={bibId}
+          tabindex="0"
+          role="region"
+          aria-label={need(copy.bibtex, 'publication.bibtex')}
+        >{publication.data.bibtex}</pre>
       </div>
     </section>
   </article>
