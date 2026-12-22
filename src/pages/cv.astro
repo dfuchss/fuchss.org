@@ -321,9 +321,7 @@ const isRunning =
     justify-content: space-between;
     gap: 2.5rem 3rem;
     align-items: center;
-    margin-bottom: 1rem;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--border);
+    margin-bottom: 3rem;
   }
   .portrait {
     display: block;
@@ -539,6 +537,15 @@ const isRunning =
   }
   .course.now .sem {
     color: var(--accent);
+  }
+  /* The first row sits right under the heading's line, or a disclosure's. */
+  .rows > li:first-child,
+  .course:first-child {
+    border-top: 0;
+  }
+  .rows,
+  .courses {
+    margin-top: 0.65rem;
   }
   .ctype {
     color: var(--text-faint);
