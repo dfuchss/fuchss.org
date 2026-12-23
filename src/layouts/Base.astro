@@ -30,8 +30,8 @@ const { title, description, section, type, published, noindex } = Astro.props;
       published={published}
       noindex={noindex}
     />
-    <!-- Set before first paint, so JS-only states (the closed mobile menu) never
-         flash in their no-JS form. -->
+    <!-- Set before first paint, so JS-only states (closed menu, hidden reveals)
+         never flash in their no-JS form. -->
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
@@ -46,5 +46,33 @@ const { title, description, section, type, published, noindex } = Astro.props;
       <slot />
     </main>
     <Footer />
+
+    <script>
+      // `.reveal` starts hidden only under html.js (set inline in <head>), so the
+      // page is fully readable with JS off.
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const targets = document.querySelectorAll('.reveal');
+
+      if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+        targets.forEach((target) => target.classList.add('is-in'));
+      } else {
+        const revealObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              // Reveal on entering the viewport, but also when an element has
+              // been skipped over entirely — an anchor jump, the End key or a
+              // restored scroll position never makes it intersect, and it would
+              // otherwise stay at opacity 0 forever.
+              const skipped = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
+              if (!entry.isIntersecting && !skipped) continue;
+              entry.target.classList.add('is-in');
+              revealObserver.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px', threshold: 0.05 },
+        );
+        targets.forEach((target) => revealObserver.observe(target));
+      }
+    </script>
   </body>
 </html>

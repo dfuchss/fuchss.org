@@ -80,6 +80,9 @@ const featured = posts.filter((post) => post.data.featured);
     for (const item of posts) {
       const hit = !tag || (item.dataset.tags ?? '').split(' ').includes(tag);
       item.hidden = !hit;
+      // A matching post may sit far below the fold, never scrolled into view, so
+      // the scroll-reveal still has it at opacity 0. Filtering pulls it up: reveal it.
+      if (hit && tag) item.classList.add('is-in');
       if (hit) visible++;
     }
     for (const pill of pills) {

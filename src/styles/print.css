@@ -50,9 +50,10 @@
   .section {
     padding-block: 0 !important;
   }
-  /* Fades with the scroll position on screen; on paper nothing scrolls. */
+  /* Scrolled into view on screen; on paper nothing scrolls. */
   .reveal {
-    animation: none !important;
+    opacity: 1 !important;
+    translate: none !important;
   }
   /* Highlighted code carries inline colours made for a dark block. */
   pre,
