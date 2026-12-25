@@ -1,5 +1,5 @@
 metadata:
-  last_updated: '2026-12-22'
+  last_updated: '2026-12-25'
 papers:
   bVvFp4oAAAAJ:2osOgNQ5qMEC:
     citations: 0
@@ -14,7 +14,7 @@ papers:
     title: Enabling Architecture Traceability by LLM-based Architecture Component Name Extraction
     year: '2025'
   bVvFp4oAAAAJ:8k81kl-MbHgC:
-    citations: 93
+    citations: 94
     title: 'LiSSA: Toward Generic Traceability Link Recovery Through Retrieval-Augmented Generation'
     year: '2025'
   bVvFp4oAAAAJ:9yKSN-GCB0IC:
@@ -22,15 +22,15 @@ papers:
     title: Approaching natural conversation chatbots by interactive dialogue modelling & microsoft LUIS
     year: '2019'
   bVvFp4oAAAAJ:HDshCWvjkbEC:
-    citations: 3
+    citations: 4
     title: An Experience Report on a Pedagogically Controlled, Curriculum-Constrained AI Tutor for SE Education
     year: '2026'
   bVvFp4oAAAAJ:IWHjjKOFINEC:
-    citations: 38
+    citations: 39
     title: Trace Link Recovery for Software Architecture Documentation
     year: '2021'
   bVvFp4oAAAAJ:MXK_kJrjxJIC:
-    citations: 62
+    citations: 63
     title: Requirements traceability link recovery via retrieval-augmented generation
     year: '2025'
   bVvFp4oAAAAJ:R3hNpaxXUhUC:
@@ -62,7 +62,7 @@ papers:
     title: Assessing Hypotheses in Multi-Agent Systems for Natural Language Processing
     year: '2020'
   bVvFp4oAAAAJ:UebtZRa9Y70C:
-    citations: 39
+    citations: 40
     title: Recovering trace links between software documentation and code
     year: '2024'
   bVvFp4oAAAAJ:WF5omc3nYNoC:
@@ -78,7 +78,7 @@ papers:
     title: Replication Package of "Evaluation Methods and Replicability of Software Architecture Research Objects"
     year: '2022'
   bVvFp4oAAAAJ:ZeXyd9-uunAC:
-    citations: 13
+    citations: 14
     title: 'Beyond Retrieval: A Study of Using LLM Ensembles for Candidate Filtering in Requirements Traceability'
     year: '2025'
   bVvFp4oAAAAJ:_FxGoFyzp5QC:
@@ -126,7 +126,7 @@ papers:
     title: 'Structuring Scientific Knowledge in Software Engineering Using the Open Research Knowledge Graph: A Use Case and Experience Report'
     year: '2025'
   bVvFp4oAAAAJ:mB3voiENLucC:
-    citations: 10
+    citations: 11
     title: Who’s Who? LLM-assisted Software Traceability with Architecture Entity Recognition
     year: '2026'
   bVvFp4oAAAAJ:maZDTaKrznsC:
