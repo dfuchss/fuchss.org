@@ -1,0 +1,10 @@
+# The hashed file names carry no extension; WKD keys are binary OpenPGP data.
+ForceType application/octet-stream
+
+# The keys are built as <hash>.pgp, so /hu/<hash> does not exist on disk: nginx in
+# front then hands the request to Apache instead of serving the file itself, and
+# Apache adds the Access-Control-Allow-Origin header from ../.htaccess. Unknown
+# hashes have no .pgp file and stay a 404.
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME}.pgp -f
+RewriteRule ^([a-z0-9]+)$ $1.pgp [L]
